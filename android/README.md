@@ -22,3 +22,20 @@ python3 -m unittest discover -s tests -v
 5. Отключите прокси для выбранной Wi-Fi-сети и удалите тестовый CA из доверенных сертификатов Android.
 
 Оплата и изменение системных настроек из клиента недоступны. Поддерживаемая поверхность этого пилота — Chrome с ручной настройкой Wi-Fi. Лицензия исходного кода — Apache-2.0.
+
+## Проверка на Android Emulator
+
+У эмулятора может не быть настраиваемой сети Wi-Fi. На тестовом AVD `Web_Traffic_Inspector` с Android 15 использовался системный прокси эмулятора:
+
+```sh
+adb -s emulator-5554 shell settings put global http_proxy 192.168.0.12:8899
+adb -s emulator-5554 push "$HOME/Library/Application Support/POLAR Link Lab/mitm/mitmproxy-ca-cert.pem" /sdcard/Download/polar-link-lab-ca.crt
+```
+
+Замените IP на текущий адрес Mac. В настройках эмулятора откройте **Security & privacy → More security & privacy → Encryption & credentials → Install a certificate → CA certificate** и выберите переданный `.crt`. Это публичный сертификат из текущего тестового сеанса. Chrome запросит логин и пароль локального прокси; введите их из приватного файла `credentials.txt` на Mac. После проверки верните прямое подключение:
+
+```sh
+adb -s emulator-5554 shell settings put global http_proxy :0
+```
+
+Удалите тестовый CA из **User credentials** после завершения приёмки. Не используйте этот AVD с реальными аккаунтами, пока тестовый CA установлен.

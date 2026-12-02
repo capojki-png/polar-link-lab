@@ -65,9 +65,12 @@ if [[ ! -s "$AUTH_FILE" || ! -s "$CREDS_FILE" ]]; then
 fi
 
 PLIST_FILE="$STATE_DIR/proxy.plist"
-python3 - "$PLIST_FILE" "$LABEL" "$(command -v mitmdump)" "$LAB_HOST" "$LAB_PORT" "$AUTH_FILE" "$STATE_DIR/mitm" "$SCRIPT_DIR" <<'PY'
+ERROR_LOG="$STATE_DIR/proxy-errors.log"
+touch "$ERROR_LOG"
+chmod 600 "$ERROR_LOG"
+python3 - "$PLIST_FILE" "$LABEL" "$(command -v mitmdump)" "$LAB_HOST" "$LAB_PORT" "$AUTH_FILE" "$STATE_DIR/mitm" "$SCRIPT_DIR" "$ERROR_LOG" <<'PY'
 import plistlib, sys
-plist, label, mitmdump, host, port, auth, confdir, scriptdir = sys.argv[1:]
+plist, label, mitmdump, host, port, auth, confdir, scriptdir, error_log = sys.argv[1:]
 args = [mitmdump, "--mode", "regular", "--listen-host", host, "--listen-port", port,
         "--proxyauth", "@" + auth,
         "--allow-hosts", r"^bank\.lab\.polar\.test:443$",
@@ -79,8 +82,8 @@ args = [mitmdump, "--mode", "regular", "--listen-host", host, "--listen-port", p
         "-s", scriptdir + "/addon.py"]
 with open(plist, "wb") as out:
     plistlib.dump({"Label": label, "ProgramArguments": args, "WorkingDirectory": scriptdir,
-                   "RunAtLoad": True, "KeepAlive": False,
-                   "StandardOutPath": "/dev/null", "StandardErrorPath": "/dev/null"}, out)
+                   "RunAtLoad": True, "KeepAlive": True,
+                   "StandardOutPath": "/dev/null", "StandardErrorPath": error_log}, out)
 PY
 chmod 600 "$PLIST_FILE"
 STARTED=1
