@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">POLAR Link Lab</string>
+    <string name="lab_status">ТЕСТ · СПИСАНИЯ НЕТ</string>
+    <string name="intro">Откройте вымышленную оплату СБП в Chrome через тестовый прокси POLAR.</string>
+    <string name="endpoint_heading">Адрес прокси на Mac</string>
+    <string name="host_hint">IP-адрес или имя .local</string>
+    <string name="port_hint">Порт</string>
+    <string name="save_endpoint">Сохранить адрес и порт</string>
+    <string name="endpoint_required">Введите адрес и порт тестового прокси.</string>
+    <string name="endpoint_invalid">Укажите локальный IPv4 или имя .local и порт от 1 до 65535.</string>
+    <string name="endpoint_saved">Сохранён адрес прокси %1$s:%2$d.</string>
+    <string name="setup_heading">Настройка на Android</string>
+    <string name="setup_proxy">В настройках выбранной сети Wi-Fi вручную укажите адрес и порт прокси. Сохранение адреса здесь не меняет Android.</string>
+    <string name="wifi_settings">Открыть настройки Wi-Fi</string>
+    <string name="setup_ca">Получите публичный сертификат тестового CA у оператора. В настройках безопасности выберите установку сертификата CA и добавьте его вручную.</string>
+    <string name="certificate_settings">Открыть настройки сертификатов</string>
+    <string name="ca_unknown">Доверие к тестовому CA не проверено. Продолжайте только после установки сертификата.</string>
+    <string name="setup_auth">Учётные данные вводятся вне приложения, в запросе Chrome от тестового прокси.</string>
+    <string name="confirm_setup">Прокси включён в Wi-Fi, тестовый CA установлен</string>
+    <string name="setup_required">Сначала вручную настройте Wi-Fi-прокси и установите тестовый CA, затем отметьте готовность.</string>
+    <string name="open_checkout">Открыть тестовую оплату в Chrome</string>
+    <string name="chrome_missing">Chrome недоступен. Установите или включите Chrome для теста.</string>
+    <string name="settings_missing">Раздел настроек недоступен. Откройте настройки Android вручную.</string>
+    <string name="cleanup">После теста отключите прокси для этой сети Wi-Fi и удалите тестовый CA из доверенных сертификатов.</string>
+</resources>

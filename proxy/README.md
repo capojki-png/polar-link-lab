@@ -1,0 +1,37 @@
+# POLAR Link Lab proxy
+
+This is a **synthetic test only**. It does not pay, call the POLAR payment API, or intercept real banks. The source is not an internet proxy deployment recipe.
+
+## Start on the Mac
+
+Install mitmproxy 12.3.1, Python 3, OpenSSL and `htpasswd`. Connect Mac and test phone to the same trusted Wi-Fi. Find the Mac's local IPv4 address (`ipconfig getifaddr en0`) and run:
+
+```sh
+./start.sh 192.168.0.12 8899
+```
+
+Replace the example address with the actual address. The script binds only to that private address, creates a unique CA and a proxy password in `~/Library/Application Support/POLAR Link Lab/`, and refuses a public bind. Read the credentials locally:
+
+```sh
+cat "$HOME/Library/Application Support/POLAR Link Lab/credentials.txt"
+```
+
+Never commit the CA private key or credentials. The public certificate is `~/Library/Application Support/POLAR Link Lab/mitm/mitmproxy-ca-cert.pem`. Back up neither file for this disposable lab. Use `./stop.sh` to stop the service.
+
+## iPhone Safari
+
+1. In **Settings → Wi-Fi → ⓘ → Configure Proxy**, select Manual. Enter the Mac's local IP, port `8899`, and the username/password above.
+2. Transfer the locally generated `~/Library/Application Support/POLAR Link Lab/polar-link-lab.mobileconfig` directly from your own Mac to the iPhone using AirDrop and open it. This profile contains only the public CA certificate. Check the `CA SHA-256 fingerprint` printed by `start.sh` against the certificate details on the phone before enabling trust. If the phone does not display the fingerprint, verify the transferred certificate on another trusted device or do not enable full trust.
+3. In **Settings → General → VPN & Device Management**, install the transferred profile; then **Settings → General → About → Certificate Trust Settings** and enable full trust for this lab CA.
+4. Open the test URL below. It should show a POLAR page marked **ТЕСТ · СПИСАНИЯ НЕТ**. The second test host works in the same way.
+5. After testing, disable the Wi-Fi proxy, remove the profile and disable/delete trust. `stop.sh` cannot change iPhone settings.
+
+Test link:
+
+```text
+https://bank.lab.polar.test/sbp/c2b//BD000000000000000000000000000001?order=order-a&type=02&sum=10000&cur=RUB
+```
+
+The domains end in `.test` and resolve only through the lab proxy. The active synthetic order A is selected in `addon.py` independently of the link; order B is a rejection fixture, including when its complete valid link is substituted. This does not establish a trusted relationship to a real merchant order. No production bank or payment network is contacted. Other HTTPS hosts are passed through as encrypted tunnels. Proxy Basic credentials travel over the local HTTP proxy connection, so use only a trusted, isolated Wi-Fi and remove proxy/CA trust promptly after the short test. Apps can ignore Wi-Fi proxy or reject user CA, so this is not device-wide coverage. On iPhone the Wi-Fi proxy does not apply to mobile data. Android setup is documented in `../android/README.md`.
+
+Apple's manual CA trust steps: https://support.apple.com/en-us/102390. Apple's Wi-Fi proxy settings: https://support.apple.com/guide/iphone/manage-wi-fi-settings-iphw5gjwl8k2/ios.
