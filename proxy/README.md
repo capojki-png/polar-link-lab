@@ -35,3 +35,17 @@ https://bank.lab.polar.test/sbp/c2b//BD000000000000000000000000000001?order=orde
 The domains end in `.test` and resolve only through the lab proxy. The active synthetic order A is selected in `addon.py` independently of the link; order B is a rejection fixture, including when its complete valid link is substituted. This does not establish a trusted relationship to a real merchant order. No production bank or payment network is contacted. Other HTTPS hosts are passed through as encrypted tunnels. Proxy Basic credentials travel over the local HTTP proxy connection, so use only a trusted, isolated Wi-Fi and remove proxy/CA trust promptly after the short test. Apps can ignore Wi-Fi proxy or reject user CA, so this is not device-wide coverage. On iPhone the Wi-Fi proxy does not apply to mobile data. Android setup is documented in `../android/README.md`.
 
 Apple's manual CA trust steps: https://support.apple.com/en-us/102390. Apple's Wi-Fi proxy settings: https://support.apple.com/guide/iphone/manage-wi-fi-settings-iphw5gjwl8k2/ios.
+
+## iPhone with Potatso
+
+Potatso can import this lab's HTTP proxy from a QR code. Install `qrencode` on the Mac (`brew install qrencode`), start the proxy, then create the **private** import files:
+
+```sh
+python3 potatso_link.py 192.168.0.12 8899
+```
+
+Replace the example address with the Mac's current local IP. The command writes `potatso-import.png` and `potatso-import.txt` next to the private credentials file, outside this repository. The QR **contains the proxy password**: show it only on your own Mac or transfer it privately to your iPhone. Do not publish or forward it.
+
+In Potatso, choose **… → Scan QR Code** (or **Import via Link/File** and paste the private text link), select the imported **POLAR Link Lab** server, choose **Global** for this short test, allow the VPN configuration and connect. Potatso supports HTTP proxy share links and uses `CONNECT` for every connection, so the lab preview also uses HTTPS. [Potatso's HTTP proxy format](https://www.potatso.com/docs/protocols/http/), [import steps](https://potatso.com/docs/guides/getting-started/).
+
+You still need to install and fully trust the public lab CA profile on iPhone using the AirDrop steps above. Potatso's proxy QR cannot install the CA or bypass an app's certificate pinning. Global mode sends TCP through the Mac proxy; other HTTPS hosts remain encrypted tunnels, and UDP goes direct. Turn off Potatso and remove the CA after testing. This Mac proxy accepts only local private-network clients and is not reachable over mobile data away from this Wi-Fi.

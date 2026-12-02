@@ -29,7 +29,7 @@ class LabApplicationTests(unittest.TestCase):
         status, headers, body = self.app.handle(bank, NOW)
         self.assertEqual(status, 302)
         self.assertEqual(body, b"")
-        self.assertTrue(headers["Location"].startswith("http://preview.lab.polar.test/o/"))
+        self.assertTrue(headers["Location"].startswith("https://preview.lab.polar.test/o/"))
         preview_status, preview_headers, html = self.app.handle(headers["Location"], NOW)
         self.assertEqual(preview_status, 200)
         self.assertIn("ТЕСТ · СПИСАНИЯ НЕТ".encode(), html)
@@ -61,7 +61,14 @@ class LabApplicationTests(unittest.TestCase):
         self.assertEqual(self.app.handle(bank, late)[0], 400)
 
     def test_direct_preview_cannot_bypass_matcher(self):
-        self.assertEqual(self.app.handle("http://preview.lab.polar.test/o/order-a", NOW)[0], 404)
+        self.assertEqual(self.app.handle("https://preview.lab.polar.test/o/order-a", NOW)[0], 404)
+
+    def test_http_downgrade_does_not_consume_preview_token(self):
+        bank = f"https://bank.lab.polar.test/sbp/c2b//{QR_A}?{QUERY}"
+        _, headers, _ = self.app.handle(bank, NOW)
+        insecure = headers["Location"].replace("https://", "http://", 1)
+        self.assertIsNone(self.app.handle(insecure, NOW))
+        self.assertEqual(self.app.handle(headers["Location"], NOW)[0], 200)
 
     def test_preview_token_expires(self):
         from datetime import timedelta

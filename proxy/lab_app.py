@@ -24,7 +24,7 @@ class LabApplication:
 
     def handle(self, url: str, now):
         parsed = urlsplit(url)
-        if parsed.scheme == "http" and parsed.netloc == PREVIEW_HOST:
+        if parsed.scheme == "https" and parsed.netloc == PREVIEW_HOST:
             token = parsed.path.removeprefix("/o/") if parsed.path.startswith("/o/") else ""
             item = self.pending.pop(token, None) if token and not parsed.query and not parsed.fragment else None
             if item is None or now - item[1] > TOKEN_LIFETIME or now < item[1]:
@@ -51,7 +51,7 @@ class LabApplication:
             self.pending[token] = (order, now)
             self.matched_count += 1
             return (302, {**self._headers("text/plain; charset=utf-8"),
-                          "Location": f"http://{PREVIEW_HOST}/o/{token}"}, b"")
+                          "Location": f"https://{PREVIEW_HOST}/o/{token}"}, b"")
         return None
 
     @staticmethod

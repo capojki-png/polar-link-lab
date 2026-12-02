@@ -30,7 +30,7 @@ class AddonTests(unittest.TestCase):
         flow = types.SimpleNamespace(request=types.SimpleNamespace(pretty_url=url, method="GET"), response=None)
         self.addon.request(flow)
         self.assertEqual(flow.response[0], 302)
-        self.assertTrue(flow.response[2]["Location"].startswith("http://preview.lab.polar.test/o/"))
+        self.assertTrue(flow.response[2]["Location"].startswith("https://preview.lab.polar.test/o/"))
 
     def test_post_to_synthetic_host_is_refused(self):
         flow = types.SimpleNamespace(request=types.SimpleNamespace(pretty_url="https://bank.lab.polar.test/", method="POST"), response=None)

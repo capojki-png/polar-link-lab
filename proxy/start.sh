@@ -72,6 +72,7 @@ args = [mitmdump, "--mode", "regular", "--listen-host", host, "--listen-port", p
         "--proxyauth", "@" + auth,
         "--allow-hosts", r"^bank\.lab\.polar\.test:443$",
         "--allow-hosts", r"^gateway\.lab\.polar\.test:443$",
+        "--allow-hosts", r"^preview\.lab\.polar\.test:443$",
         "--set", "confdir=" + confdir, "--set", "block_global=true",
         "--set", "block_private=false", "--set", "upstream_cert=false",
         "--set", "connection_strategy=lazy", "--flow-detail", "0", "--quiet",

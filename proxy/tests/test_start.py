@@ -1,5 +1,6 @@
 import subprocess
 import os
+import plistlib
 import socket
 import shutil
 import tempfile
@@ -58,6 +59,9 @@ class StartValidationTests(unittest.TestCase):
                 with socket.create_connection(("127.0.0.1", port), timeout=3):
                     pass
                 self.assertTrue((Path(state) / "mitm" / "mitmproxy-ca-cert.pem").exists())
+                with (Path(state) / "proxy.plist").open("rb") as config:
+                    args = plistlib.load(config)["ProgramArguments"]
+                self.assertIn(r"^preview\.lab\.polar\.test:443$", args)
             finally:
                 subprocess.run([str(STOP)], env=env, capture_output=True, timeout=10)
 
