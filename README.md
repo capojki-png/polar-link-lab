@@ -1,8 +1,8 @@
 # POLAR Link Lab
 
-Open-source, test-only experiment for recognizing synthetic SBP-style bank links in a browser. It contains an [Android setup app](android/README.md) and a [Mac proxy with an iPhone certificate profile generator](proxy/README.md).
+Open-source link handoff experiments. This repository contains an [Android setup app](android/README.md), a [Mac proxy with an iPhone certificate profile generator](proxy/README.md), and [Safari extension source](safari/README.md) for a narrow BystroBank-to-POLAR review handoff.
 
-The proxy recognizes only `.test` lab domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. It does not process a real payment, call POLAR Wallet's payment API, or redirect a real bank.
+The proxy recognizes only `.test` lab domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. It does not process a real payment, call POLAR Wallet's payment API, or redirect a real bank. The separate Safari extension source is not packaged or installed here; it targets one real bank URL shape and routes to POLAR's read-only review, where payment still requires further action.
 
 ## What to try
 
