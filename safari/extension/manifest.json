@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "POLAR Bank Link Handoff",
+  "version": "0.1.0",
+  "description": "Open a matching BystroBank SBP link in POLAR's purchase review.",
+  "permissions": ["declarativeNetRequestWithHostAccess"],
+  "host_permissions": [
+    "https://www.bystrobank.ru/*",
+    "https://t.me/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {"id": "bystrobank-sbp", "enabled": true, "path": "rules.json"}
+    ]
+  }
+}
