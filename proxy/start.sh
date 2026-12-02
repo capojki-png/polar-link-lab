@@ -3,9 +3,17 @@
 set -euo pipefail
 umask 077
 
-usage() { echo "Usage: $0 [--validate] <Mac LAN IPv4 or 127.0.0.1> [port]" >&2; exit 2; }
+usage() { echo "Usage: $0 [--validate] [--public-aliases] <Mac LAN IPv4 or 127.0.0.1> [port]" >&2; exit 2; }
 VALIDATE=0
-if [[ "${1:-}" == "--validate" ]]; then VALIDATE=1; shift; fi
+PUBLIC_ALIASES=0
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --validate) VALIDATE=1 ;;
+    --public-aliases) PUBLIC_ALIASES=1 ;;
+    *) usage ;;
+  esac
+  shift
+done
 [[ $# -ge 1 && $# -le 2 ]] || usage
 LAB_HOST=$1
 LAB_PORT=${2:-8899}
@@ -65,22 +73,31 @@ if [[ ! -s "$AUTH_FILE" || ! -s "$CREDS_FILE" ]]; then
 fi
 
 PLIST_FILE="$STATE_DIR/proxy.plist"
-python3 - "$PLIST_FILE" "$LABEL" "$(command -v mitmdump)" "$LAB_HOST" "$LAB_PORT" "$AUTH_FILE" "$STATE_DIR/mitm" "$SCRIPT_DIR" <<'PY'
+ERROR_LOG="$STATE_DIR/proxy-errors.log"
+touch "$ERROR_LOG"
+chmod 600 "$ERROR_LOG"
+python3 - "$PLIST_FILE" "$LABEL" "$(command -v mitmdump)" "$LAB_HOST" "$LAB_PORT" "$AUTH_FILE" "$STATE_DIR/mitm" "$SCRIPT_DIR" "$ERROR_LOG" "$PUBLIC_ALIASES" <<'PY'
 import plistlib, sys
-plist, label, mitmdump, host, port, auth, confdir, scriptdir = sys.argv[1:]
+plist, label, mitmdump, host, port, auth, confdir, scriptdir, error_log, public_aliases = sys.argv[1:]
 args = [mitmdump, "--mode", "regular", "--listen-host", host, "--listen-port", port,
         "--proxyauth", "@" + auth,
         "--allow-hosts", r"^bank\.lab\.polar\.test:443$",
         "--allow-hosts", r"^gateway\.lab\.polar\.test:443$",
         "--allow-hosts", r"^preview\.lab\.polar\.test:443$",
-        "--set", "confdir=" + confdir, "--set", "block_global=true",
+        ]
+if public_aliases == "1":
+    args += ["--allow-hosts", r"^bank\.lab\.polarw\.app:443$",
+             "--allow-hosts", r"^gateway\.lab\.polarw\.app:443$",
+             "--allow-hosts", r"^preview\.lab\.polarw\.app:443$"]
+args += ["--set", "confdir=" + confdir, "--set", "block_global=true",
         "--set", "block_private=false", "--set", "upstream_cert=false",
         "--set", "connection_strategy=lazy", "--flow-detail", "0", "--quiet",
         "-s", scriptdir + "/addon.py"]
 with open(plist, "wb") as out:
     plistlib.dump({"Label": label, "ProgramArguments": args, "WorkingDirectory": scriptdir,
-                   "RunAtLoad": True, "KeepAlive": False,
-                   "StandardOutPath": "/dev/null", "StandardErrorPath": "/dev/null"}, out)
+                   "RunAtLoad": True, "KeepAlive": True,
+                   "EnvironmentVariables": {"POLAR_LAB_PUBLIC_ALIASES": public_aliases},
+                   "StandardOutPath": "/dev/null", "StandardErrorPath": error_log}, out)
 PY
 chmod 600 "$PLIST_FILE"
 STARTED=1

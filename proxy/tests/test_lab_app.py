@@ -38,6 +38,28 @@ class LabApplicationTests(unittest.TestCase):
         self.assertEqual(preview_headers["Cache-Control"], "no-store")
         self.assertEqual(self.app.handle(headers["Location"], NOW)[0], 404)
 
+    def test_public_alias_redirects_only_to_public_preview(self):
+        app = LabApplication(ORDERS, active_order_id="order-a", allow_public_aliases=True)
+        bank = f"https://bank.lab.polarw.app/sbp/c2b//{QR_A}?{QUERY}"
+        status, headers, body = app.handle(bank, NOW)
+        self.assertEqual((status, body), (302, b""))
+        self.assertTrue(headers["Location"].startswith("https://preview.lab.polarw.app/o/"))
+        self.assertEqual(app.handle(headers["Location"].replace("polarw.app", "polar.test"), NOW)[0], 404)
+        preview_status, _, page = app.handle(headers["Location"], NOW)
+        self.assertEqual(preview_status, 200)
+        self.assertIn("ТЕСТ · СПИСАНИЯ НЕТ".encode(), page)
+
+    def test_public_alias_bad_requests_are_local_refusals(self):
+        app = LabApplication(ORDERS, active_order_id="order-a", allow_public_aliases=True)
+        paths = ("/other", f"/sbp/c2b//{QR_B}?{QUERY}",
+                 f"/sbp/c2b//{QR_A}?{QUERY}&extra=1")
+        for path in paths:
+            with self.subTest(path=path):
+                status, headers, _ = app.handle("https://bank.lab.polarw.app" + path, NOW)
+                self.assertIn(status, (400, 404))
+                self.assertNotIn("Location", headers)
+        self.assertIsNone(app.handle("https://www.polarw.app/", NOW))
+
     def test_second_format_works(self):
         bank = f"https://gateway.lab.polar.test/pay/bank/{QR_A}?{QUERY}"
         self.assertEqual(self.app.handle(bank, NOW)[0], 302)

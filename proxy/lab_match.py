@@ -10,6 +10,10 @@ FORMATS = {
     "bank.lab.polar.test": re.compile(r"/sbp/c2b//(BD[A-Za-z0-9]{30})\Z"),
     "gateway.lab.polar.test": re.compile(r"/pay/bank/(BD[A-Za-z0-9]{30})\Z"),
 }
+PUBLIC_FORMATS = {
+    "bank.lab.polarw.app": re.compile(r"/sbp/c2b//(BD[A-Za-z0-9]{30})\Z"),
+    "gateway.lab.polarw.app": re.compile(r"/pay/bank/(BD[A-Za-z0-9]{30})\Z"),
+}
 QUERY_KEYS = {"order", "type", "sum", "cur"}
 
 
@@ -19,13 +23,14 @@ def qr_url(qr_id: str, amount_minor: int) -> str:
     return f"https://qr.nspk.ru/{qr_id}?type=02&sum={amount_minor}&cur=RUB"
 
 
-def match_order(url: str, orders: list[dict], now: datetime) -> dict | None:
+def match_order(url: str, orders: list[dict], now: datetime, *, allow_public_aliases: bool = False) -> dict | None:
     """Return the one matching lab order. Never fetch the URL or trust its amount."""
     try:
         parsed = urlsplit(url)
-        if parsed.scheme != "https" or parsed.fragment or parsed.netloc not in FORMATS:
+        formats = {**FORMATS, **PUBLIC_FORMATS} if allow_public_aliases else FORMATS
+        if parsed.scheme != "https" or parsed.fragment or parsed.netloc not in formats:
             return None
-        path_match = FORMATS[parsed.netloc].fullmatch(parsed.path)
+        path_match = formats[parsed.netloc].fullmatch(parsed.path)
         if not path_match or "%" in parsed.query:
             return None
         pairs = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True)

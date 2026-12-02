@@ -26,6 +26,22 @@ class MatchOrderTests(unittest.TestCase):
         self.assertEqual(match_order(new, ORDERS, NOW)["order_id"], "order-a")
         self.assertIsNone(match_order(old, ORDERS, NOW))
 
+    def test_public_lab_alias_is_opt_in_and_exact(self):
+        path = f"/sbp/c2b//{QR_A}?{QUERY_A}"
+        url = "https://bank.lab.polarw.app" + path
+        self.assertIsNone(match_order(url, ORDERS, NOW))
+        self.assertEqual(match_order(url, ORDERS, NOW, allow_public_aliases=True)["order_id"], "order-a")
+        self.assertEqual(match_order("https://gateway.lab.polarw.app/pay/bank/" + QR_A + "?" + QUERY_A,
+                                     ORDERS, NOW, allow_public_aliases=True)["order_id"], "order-a")
+        for bad in ("https://bank.lab.polarw.app.evil.example" + path,
+                    "https://user@bank.lab.polarw.app" + path,
+                    "https://bank.lab.polarw.app:8443" + path,
+                    "https://bank.lab.polarw.app" + path + "&extra=1",
+                    "https://bank.lab.polarw.app/sbp/c2b//" + QR_B + "?" + QUERY_A,
+                    "https://api.polarw.app" + path):
+            with self.subTest(url=bad):
+                self.assertIsNone(match_order(bad, ORDERS, NOW, allow_public_aliases=True))
+
     def test_exact_bank_link_reconstructs_qr(self):
         url = f"https://bank.lab.polar.test/sbp/c2b//{QR_A}?{QUERY_A}"
         got = match_order(url, ORDERS, NOW)
