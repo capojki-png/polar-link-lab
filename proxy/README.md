@@ -18,6 +18,8 @@ cat "$HOME/Library/Application Support/POLAR Link Lab/credentials.txt"
 
 Never commit the CA private key or credentials. The public certificate is `~/Library/Application Support/POLAR Link Lab/mitm/mitmproxy-ca-cert.pem`. Back up neither file for this disposable lab. Use `./stop.sh` to stop the service.
 
+The LaunchAgent restarts mitmdump if it exits unexpectedly. Check it with `launchctl list local.polar-link-lab`; the first column must be a process ID. Startup errors go to the private `~/Library/Application Support/POLAR Link Lab/proxy-errors.log` (mode `0600`). Do not share that log without reviewing it for private information. If the Mac's Wi-Fi IP changes, stop the old service and start it again with the new private IP, then regenerate the Potatso QR.
+
 ## iPhone Safari
 
 1. In **Settings → Wi-Fi → ⓘ → Configure Proxy**, select Manual. Enter the Mac's local IP, port `8899`, and the username/password above.
