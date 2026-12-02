@@ -69,6 +69,30 @@ class StartValidationTests(unittest.TestCase):
             finally:
                 subprocess.run([str(STOP)], env=env, capture_output=True, timeout=10)
 
+    def test_public_aliases_are_only_enabled_by_explicit_start_flag(self):
+        with tempfile.TemporaryDirectory(prefix="polar-link-public-alias-") as state:
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                port = sock.getsockname()[1]
+            label = "local.polar-link-lab-test-" + uuid.uuid4().hex
+            env = {**os.environ, "POLAR_LAB_STATE_DIR": state, "POLAR_LAB_LABEL": label}
+            try:
+                started = subprocess.run([str(START), "--public-aliases", "127.0.0.1", str(port)],
+                                         env=env, capture_output=True, text=True, timeout=20)
+                self.assertEqual(started.returncode, 0, started.stderr)
+                with (Path(state) / "proxy.plist").open("rb") as config:
+                    plist = plistlib.load(config)
+                args = plist["ProgramArguments"]
+                hosts = [args[i + 1] for i, value in enumerate(args[:-1]) if value == "--allow-hosts"]
+                self.assertEqual(set(hosts), {
+                    r"^bank\.lab\.polar\.test:443$", r"^gateway\.lab\.polar\.test:443$",
+                    r"^preview\.lab\.polar\.test:443$", r"^bank\.lab\.polarw\.app:443$",
+                    r"^gateway\.lab\.polarw\.app:443$", r"^preview\.lab\.polarw\.app:443$",
+                })
+                self.assertEqual(plist["EnvironmentVariables"]["POLAR_LAB_PUBLIC_ALIASES"], "1")
+            finally:
+                subprocess.run([str(STOP)], env=env, capture_output=True, timeout=10)
+
     def test_service_recovers_after_process_crash_and_keeps_private_error_log(self):
         with tempfile.TemporaryDirectory(prefix="polar-link-recovery-") as state:
             with socket.socket() as sock:
