@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.polar.bankhandoff">
-    <application android:allowBackup="false" android:label="POLAR Link"
+    <application android:allowBackup="false" android:label="POLAR Link Test"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
@@ -15,8 +15,8 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="https" android:host="www.bystrobank.ru"
-                    android:pathAdvancedPattern="/sbp/c2b//BD[A-Z0-9]{30}"/>
+                <data android:scheme="https" android:host="abrdirect.ru"
+                    android:pathAdvancedPattern="/c2b/qr/AD[A-Z0-9]{30}"/>
             </intent-filter>
         </activity>
     </application>

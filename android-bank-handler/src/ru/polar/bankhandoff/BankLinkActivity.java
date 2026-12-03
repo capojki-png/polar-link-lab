@@ -35,7 +35,7 @@ public final class BankLinkActivity extends Activity {
             DomainVerificationManager manager = getSystemService(DomainVerificationManager.class);
             DomainVerificationUserState state = manager.getDomainVerificationUserState(getPackageName());
             if (state == null || !state.isLinkHandlingAllowed()) return false;
-            Integer hostState = state.getHostToStateMap().get("www.bystrobank.ru");
+            Integer hostState = state.getHostToStateMap().get("abrdirect.ru");
             return hostState != null && (hostState == DomainVerificationUserState.DOMAIN_STATE_SELECTED
                     || hostState == DomainVerificationUserState.DOMAIN_STATE_VERIFIED);
         } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
