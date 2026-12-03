@@ -2,11 +2,14 @@ package ru.polar.bankhandoff;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -34,6 +37,7 @@ public final class ChromeConfirmActivity extends Activity {
         open.setText("Открыть ссылку POLAR");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
+            if (!handoffStillAuthorized()) { finish(); return; }
             Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(id)));
             wallet.addCategory(Intent.CATEGORY_BROWSABLE);
             try { startActivity(wallet); }
@@ -48,6 +52,24 @@ public final class ChromeConfirmActivity extends Activity {
         cancel.setAllCaps(false);
         cancel.setOnClickListener(clicked -> returnToChrome());
         root.addView(cancel);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (!handoffStillAuthorized()) finish();
+    }
+
+    private boolean handoffStillAuthorized() {
+        if (!getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE)
+                .getBoolean(ChromeLinkService.ENABLED, false)) return false;
+        AccessibilityManager manager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        if (manager == null) return false;
+        ComponentName service = new ComponentName(this, ChromeLinkService.class);
+        for (AccessibilityServiceInfo info : manager.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) {
+            if (service.equals(ComponentName.unflattenFromString(info.getId()))) return true;
+        }
+        return false;
     }
 
     @Override public void onBackPressed() { returnToChrome(); }
