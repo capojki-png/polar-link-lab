@@ -3,6 +3,7 @@ package ru.polar.bankhandoff;
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -17,8 +18,6 @@ public final class ChromeLinkService extends AccessibilityService {
     static final String PREFERENCES = "chrome-link";
     static final String ENABLED = "enabled";
     private static final String CHROME = "com.android.chrome";
-    // The Incognito badge and URL-bar semantics were verified on this exact build.
-    private static final long VERIFIED_CHROME_VERSION = 636771932L;
     private static final String URL_BAR = "com.android.chrome:id/url_bar";
     private static final String SECURE_ICON = "com.android.chrome:id/location_bar_status_icon";
     private static final String INCOGNITO_BADGE = "com.android.chrome:id/location_bar_incognito_badge";
@@ -64,19 +63,28 @@ public final class ChromeLinkService extends AccessibilityService {
         if (pendingTargetCheck != null) return;
         String target = observation.url;
         int window = observation.windowId;
+        ChromeVersionPolicy.Action action = observation.action;
         pendingTargetCheck = () -> {
             pendingTargetCheck = null;
             Observation current = enabled() ? observeChrome() : null;
             if (current == null || current.id == null || !target.equals(current.url)
-                    || window != current.windowId || !transition.canOffer(target, window)) {
+                    || window != current.windowId || current.action != action
+                    || !transition.canOffer(target, window)) {
                 clear();
                 return;
             }
             transition.handled(target);
-            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(current.id)));
-            wallet.addCategory(Intent.CATEGORY_BROWSABLE);
-            wallet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { startActivity(wallet); } catch (RuntimeException ignored) { clear(); }
+            if (action == ChromeVersionPolicy.Action.CONFIRM) {
+                Intent confirm = new Intent(this, ChromeConfirmActivity.class);
+                confirm.putExtra(ChromeConfirmActivity.EXTRA_ID, current.id);
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(confirm); } catch (RuntimeException ignored) { clear(); }
+            } else if (action == ChromeVersionPolicy.Action.AUTO) {
+                Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(current.id)));
+                wallet.addCategory(Intent.CATEGORY_BROWSABLE);
+                wallet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(wallet); } catch (RuntimeException ignored) { clear(); }
+            }
         };
         handler.postDelayed(pendingTargetCheck, 750);
     }
@@ -86,17 +94,25 @@ public final class ChromeLinkService extends AccessibilityService {
     }
 
     private Observation observeChrome() {
+        long version;
+        boolean badgeResourcePresent;
         try {
-            if (getPackageManager().getPackageInfo(CHROME, 0).getLongVersionCode()
-                    != VERIFIED_CHROME_VERSION) return null;
+            PackageManager packages = getPackageManager();
+            version = packages.getPackageInfo(CHROME, 0).getLongVersionCode();
+            Resources resources = packages.getResourcesForApplication(CHROME);
+            badgeResourcePresent = resources.getIdentifier("location_bar_incognito_badge", "id", CHROME) != 0;
         } catch (PackageManager.NameNotFoundException | RuntimeException ignored) { return null; }
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null || !CHROME.equals(String.valueOf(root.getPackageName()))) return null;
         List<AccessibilityNodeInfo> badges = root.findAccessibilityNodeInfosByViewId(INCOGNITO_BADGE);
         if (badges == null) return null;
+        boolean badgeVisible = false;
         for (AccessibilityNodeInfo badge : badges) {
-            if (badge.isVisibleToUser()) return null; // No service prompt in known Incognito UI.
+            if (badge.isVisibleToUser()) { badgeVisible = true; break; }
         }
+        ChromeVersionPolicy.Action action = ChromeVersionPolicy.action(
+                version, badgeResourcePresent, badgeVisible);
+        if (action == ChromeVersionPolicy.Action.NONE) return null;
         List<AccessibilityNodeInfo> bars = root.findAccessibilityNodeInfosByViewId(URL_BAR);
         List<AccessibilityNodeInfo> icons = root.findAccessibilityNodeInfosByViewId(SECURE_ICON);
         if (bars == null || bars.size() != 1 || icons == null || icons.size() != 1) return null;
@@ -105,7 +121,7 @@ public final class ChromeLinkService extends AccessibilityService {
         CharSequence text = bar.getText(), label = icon.getContentDescription();
         String visibleUrl = text == null ? null : text.toString();
         String id = ChromeUrl.identifier(visibleUrl, label == null ? null : label.toString());
-        return new Observation(visibleUrl, id, root.getWindowId());
+        return new Observation(visibleUrl, id, root.getWindowId(), action);
     }
 
     private void cancelSource() {
@@ -131,10 +147,12 @@ public final class ChromeLinkService extends AccessibilityService {
         final String url;
         final String id;
         final int windowId;
-        Observation(String url, String id, int windowId) {
+        final ChromeVersionPolicy.Action action;
+        Observation(String url, String id, int windowId, ChromeVersionPolicy.Action action) {
             this.url = url;
             this.id = id;
             this.windowId = windowId;
+            this.action = action;
         }
     }
 }

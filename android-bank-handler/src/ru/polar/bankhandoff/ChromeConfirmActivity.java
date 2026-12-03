@@ -1,0 +1,74 @@
+package ru.polar.bankhandoff;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** An explicit user gesture is required when the Chrome build has not been verified. */
+public final class ChromeConfirmActivity extends Activity {
+    static final String EXTRA_ID = "ru.polar.bankhandoff.chrome.BD_ID";
+
+    @Override public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        String rawId = getIntent().getStringExtra(EXTRA_ID);
+        String id = BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + rawId);
+        if (id == null || !id.equals(rawId)) { finish(); return; }
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(28, 40, 28, 28);
+        root.setBackgroundColor(Color.rgb(10, 20, 36));
+        setContentView(root);
+        label(root, "Chrome открыл BD-ссылку", 24, Color.WHITE);
+        label(root, "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.", 17, Color.LTGRAY);
+        label(root, "BD-код: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
+        label(root, "Любой сайт мог перенаправить браузер на этот адрес. При открытии Android передаст BD-код выбранному обработчику ссылки t.me: Telegram или браузеру. Сверьте заказ, получателя и сумму перед оплатой.", 17, Color.LTGRAY);
+        Button open = new Button(this);
+        open.setText("Открыть ссылку POLAR");
+        open.setAllCaps(false);
+        open.setOnClickListener(clicked -> {
+            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(id)));
+            wallet.addCategory(Intent.CATEGORY_BROWSABLE);
+            try { startActivity(wallet); }
+            catch (ActivityNotFoundException | SecurityException ignored) {
+                Toast.makeText(this, "Приложение для открытия ссылки не найдено", Toast.LENGTH_LONG).show();
+            }
+            finish();
+        });
+        root.addView(open);
+        Button cancel = new Button(this);
+        cancel.setText("Вернуться в Chrome");
+        cancel.setAllCaps(false);
+        cancel.setOnClickListener(clicked -> returnToChrome());
+        root.addView(cancel);
+    }
+
+    @Override public void onBackPressed() { returnToChrome(); }
+
+    private void returnToChrome() {
+        Intent chrome = getPackageManager().getLaunchIntentForPackage("com.android.chrome");
+        if (chrome != null) {
+            chrome.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            try { startActivity(chrome); } catch (RuntimeException ignored) { /* Close this screen. */ }
+        }
+        finish();
+    }
+
+    private void label(LinearLayout root, String value, int size, int color) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = 25;
+        root.addView(view, params);
+    }
+}

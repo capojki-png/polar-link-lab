@@ -29,6 +29,8 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <activity android:name="ru.polar.bankhandoff.ChromeConfirmActivity" android:exported="false"
+            android:noHistory="true" android:excludeFromRecents="true"/>
         <service android:name="ru.polar.bankhandoff.ChromeLinkService" android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:label="@string/chrome_service_label" android:description="@string/chrome_service_description">

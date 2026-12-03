@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
         label(root, "При выборе АБ Россия на странице оплаты Android может открыть POLAR. Включите обработку ссылок для abrdirect.ru в системных настройках. VPN и сертификат не нужны. Требуется Android 12 или новее.", 17, Color.LTGRAY);
         label(root, "В ссылку https://t.me/PolarWallet_bot передаётся только BD-код из адреса АБ Россия. Android откроет её через выбранный обработчик: Telegram или браузер. Сумма из адреса игнорируется: перед оплатой POLAR покажет получателя и сумму, полученные при проверке кассой. Сверьте их с заказом и подтвердите оплату отдельно.", 15, Color.LTGRAY);
         label(root, "Если сайт сам перенаправил вас в Chrome и открылся банк, выберите «Поделиться» → «POLAR Link», затем подтвердите открытие. Это передаст полную ссылку без доступа к остальным страницам.", 15, Color.LTGRAY);
-        label(root, "Автопереход из Chrome — отдельная опция. Android выдаёт службе широкое разрешение на просмотр экрана устройства. Служба читает строку адреса Chrome, признак инкогнито и индикатор защищённого соединения. События других приложений используются только для очистки временного состояния; их содержимое не читается. Любой сайт может сам перенаправить Chrome на точный адрес https://abrdirect.ru/c2b/qr/BD…; тогда ссылка POLAR откроется через выбранный обработчик без отдельного подтверждения в POLAR Link. Другие адреса временно сравниваются в памяти, но не сохраняются в хранилище и не отправляются. При неизвестном состоянии Chrome переход останется в браузере.", 15, Color.LTGRAY);
+        label(root, "Распознавание ссылок в Chrome — отдельная опция. Android выдаёт службе широкое разрешение на просмотр экрана устройства. Служба читает строку адреса Chrome, признак инкогнито и индикатор защищённого соединения. События других приложений используются только для очистки временного состояния; их содержимое не читается. Любой сайт может перенаправить Chrome на точный адрес https://abrdirect.ru/c2b/qr/BD…. На проверенной сборке Chrome 124.0.6367.219 ссылка POLAR откроется автоматически; на других версиях при доступных элементах Chrome сначала появится отдельное подтверждение, иначе используйте «Поделиться». Если Chrome изменил признак инкогнито, возможна приватная вкладка — вы решаете, передавать ли BD-код дальше. Другие адреса временно сравниваются в памяти, но не сохраняются в хранилище и не отправляются.", 15, Color.LTGRAY);
         autoStatus = new TextView(this);
         autoStatus.setTextColor(Color.WHITE);
         autoStatus.setTextSize(15);
@@ -55,18 +55,18 @@ public final class MainActivity extends Activity {
         linkStatus.setTextSize(15);
         root.addView(linkStatus);
         refreshStatus();
-        button(root, "Разрешить автопереход из Chrome", () -> {
+        button(root, "Разрешить распознавание в Chrome", () -> {
             getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE).edit()
                     .putBoolean(ChromeLinkService.ENABLED, true).apply();
             refreshStatus();
             openAccessibilitySettings();
         });
-        button(root, "Выключить автопереход из Chrome", () -> {
+        button(root, "Выключить распознавание в Chrome", () -> {
             getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE).edit()
                     .putBoolean(ChromeLinkService.ENABLED, false).apply();
             refreshStatus();
         });
-        label(root, "Для полного выключения: выключите автопереход кнопкой выше, откройте настройки службы Android и отзовите доступ «POLAR Link · Chrome», затем в настройках ссылок выключите «Открывать поддерживаемые ссылки» для abrdirect.ru. Это два независимых способа перехода.", 15, Color.LTGRAY);
+        label(root, "Для полного выключения: выключите распознавание кнопкой выше, откройте настройки службы Android и отзовите доступ «POLAR Link · Chrome», затем в настройках ссылок выключите «Открывать поддерживаемые ссылки» для abrdirect.ru. Это два независимых способа перехода.", 15, Color.LTGRAY);
         button(root, "Настройки службы Android", this::openAccessibilitySettings);
         button(root, "Включить или отключить переход", () -> {
             Intent settings = new Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
@@ -86,7 +86,7 @@ public final class MainActivity extends Activity {
     private void refreshStatus() {
         boolean localEnabled = getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE)
                 .getBoolean(ChromeLinkService.ENABLED, false);
-        autoStatus.setText(localEnabled ? "Автопереход в POLAR Link: разрешён" : "Автопереход в POLAR Link: выключен");
+        autoStatus.setText(localEnabled ? "Распознавание Chrome: разрешено" : "Распознавание Chrome: выключено");
         AccessibilityManager manager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         ComponentName service = new ComponentName(this, ChromeLinkService.class);
         boolean systemEnabled = false;
