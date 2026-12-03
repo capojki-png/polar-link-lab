@@ -2,6 +2,7 @@ package ru.polar.bankhandoff;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.verify.domain.DomainVerificationManager;
@@ -87,12 +88,15 @@ public final class MainActivity extends Activity {
                 .getBoolean(ChromeLinkService.ENABLED, false);
         autoStatus.setText(localEnabled ? "Автопереход в POLAR Link: разрешён" : "Автопереход в POLAR Link: выключен");
         AccessibilityManager manager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
-        String serviceId = getPackageName() + "/" + ChromeLinkService.class.getName();
+        ComponentName service = new ComponentName(this, ChromeLinkService.class);
         boolean systemEnabled = false;
         if (manager != null) {
             for (AccessibilityServiceInfo info : manager.getEnabledAccessibilityServiceList(
                     AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) {
-                if (serviceId.equals(info.getId())) { systemEnabled = true; break; }
+                if (service.equals(ComponentName.unflattenFromString(info.getId()))) {
+                    systemEnabled = true;
+                    break;
+                }
             }
         }
         systemStatus.setText(systemEnabled ? "Служба Android: включена" : "Служба Android: выключена");

@@ -1,5 +1,5 @@
 <resources>
     <string name="unused">POLAR Link</string>
     <string name="chrome_service_label">POLAR Link · Chrome</string>
-    <string name="chrome_service_description">Only reads Chrome’s address bar and secure-connection indicator. Opens POLAR for exact ABR Direct BD links after you enable it in POLAR Link.</string>
+    <string name="chrome_service_description">Проверяет адресную строку Chrome, признак инкогнито и индикатор защищённого соединения. В событиях других приложений читает только имя пакета для сброса временного состояния. После включения в POLAR Link открывает точные BD-ссылки АБ Россия.</string>
 </resources>
