@@ -6,7 +6,7 @@ The original lab proxy recognizes only `.test` domains, compares a synthetic QR 
 
 ## What to try
 
-For the Android link handoff, build [POLAR Link](android-bank-handler/README.md), then explicitly select `abrdirect.ru` in Android's **Open by default** settings. This path does not use a proxy or certificate. The user must verify the merchant and amount supplied by the cashier before confirming payment.
+For the Android link handoff, build [POLAR Link](android-bank-handler/README.md), then explicitly select `abrdirect.ru` in Android's **Open by default** settings. A Chrome navigation performed without a fresh user gesture may stay in the browser; its Share action can send the full bank URL to POLAR Link. This path does not use a proxy or certificate. The user must verify the merchant and amount supplied by the cashier before confirming payment.
 
 For the original isolated lab:
 

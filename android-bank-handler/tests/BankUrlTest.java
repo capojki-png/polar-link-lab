@@ -11,6 +11,12 @@ public final class BankUrlTest {
         equal(bd, BankUrl.identifier("https://ABRDIRECT.RU:443/c2b/qr/" + bd));
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?type=01&sum=999999#ignored"));
         equal("https://t.me/PolarWallet_bot?startapp=bankqr_abr_" + bd, BankUrl.polarUrl(bd));
+        String bankPage = "https://abrdirect.ru/c2b/qr/" + bd;
+        equal(bd, BankUrl.sharedIdentifier(bankPage));
+        equal(bd, BankUrl.sharedIdentifier("АБ Россия\n" + bankPage));
+        equal(null, BankUrl.sharedIdentifier("https://evil.example/" + bd));
+        equal(null, BankUrl.sharedIdentifier(bankPage + "\n" + bankPage));
+        equal(null, BankUrl.sharedIdentifier("Другая ссылка\nhttps://evil.example/" + bd + "\n" + bankPage));
         for (String invalid : new String[] {
                 "http://abrdirect.ru/c2b/qr/" + id,
                 "https://abrdirect.ru.evil.example/c2b/qr/" + id,

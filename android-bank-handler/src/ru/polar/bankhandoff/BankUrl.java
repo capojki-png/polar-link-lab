@@ -30,4 +30,12 @@ final class BankUrl {
     static String polarUrl(String id) {
         return "https://t.me/PolarWallet_bot?startapp=bankqr_abr_" + id;
     }
+
+    static String sharedIdentifier(String text) {
+        if (text == null || text.length() > 2048) return null;
+        String[] lines = text.trim().replace("\r\n", "\n").split("\n", -1);
+        if (lines.length < 1 || lines.length > 2) return null;
+        if (lines.length == 2 && (lines[0].trim().isEmpty() || lines[0].contains("://"))) return null;
+        return identifier(lines[lines.length - 1].trim());
+    }
 }
