@@ -7,10 +7,10 @@ The BD identifier is sent to Telegram/POLAR when a matching link is opened. POLA
 ## Install and enable on Android 12+
 
 1. Install a signed build and open **POLAR Link**.
-2. Tap **Разрешить открывать ссылки**. Keep **Open supported links** on, tap **Add link**, select `www.bystrobank.ru`, and confirm **Add**. Android cannot verify this third-party domain for POLAR automatically; this is the user's explicit association.
+2. Tap **Включить или отключить переход**. Keep **Open supported links** on, tap **Add link**, select `www.bystrobank.ru`, and confirm **Add**. Android cannot verify this third-party domain for POLAR automatically; this is the user's explicit association.
 3. Open an exact matching test URL from Chrome, Messages, or another app that dispatches web links through Android. To stop the handoff, return to **Open by default** and turn **Open supported links** off.
 
-The Android intent resolver handles clicked links. Some embedded WebViews, apps that force their own browser, or first-party verified link handlers may not dispatch the link to POLAR. The app cannot guarantee capture from every app. Pasting a URL into an existing browser tab is a separate navigation path and must be tested per browser.
+The Android intent resolver handles clicked links. The handler also checks the user's domain association before acting on an explicit intent, so turning **Open supported links** off stops the handoff. Some embedded WebViews, apps that force their own browser, or first-party verified link handlers may not dispatch the link to POLAR. The app cannot guarantee capture from every app. Pasting a URL into an existing browser tab is a separate navigation path and must be tested per browser.
 
 ## Build
 

@@ -41,7 +41,7 @@ mkdir "$staging/generated" "$staging/classes" "$staging/dex"
 export LC_ALL=C TZ=UTC
 "$build_tools/aapt2" compile --dir res -o "$staging/resources.zip"
 "$build_tools/aapt2" link -I "$platform" --manifest AndroidManifest.xml --java "$staging/generated" \
-    --min-sdk-version 31 --target-sdk-version 34 --version-code 2 --version-name 0.2.0 \
+    --min-sdk-version 31 --target-sdk-version 34 --version-code 3 --version-name 0.3.0 \
     -o "$staging/package.apk" "$staging/resources.zip"
 
 "$javac" -encoding UTF-8 --release 8 -classpath "$platform" -d "$staging/classes" \
