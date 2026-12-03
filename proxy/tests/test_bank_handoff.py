@@ -26,10 +26,14 @@ class BankHandoffTests(unittest.TestCase):
         cls.addon = mod.BankHandoff()
 
     def flow(self, host, path, method="GET", scheme="https", port=443,
-             pretty_host=None, sni=None):
+             pretty_host=None, sni=None, headers=None):
+        if sni is None and host == "www.bystrobank.ru":
+            sni = host
+        if headers is None:
+            headers = {"Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document"}
         request = types.SimpleNamespace(host=host, pretty_host=pretty_host or host,
                                         path=path, method=method,
-                                        scheme=scheme, port=port)
+                                        scheme=scheme, port=port, headers=headers)
         return types.SimpleNamespace(request=request,
                                      client_conn=types.SimpleNamespace(sni=sni),
                                      response=None)
@@ -58,6 +62,26 @@ class BankHandoffTests(unittest.TestCase):
         flow = self.flow("92.61.19.254", "/sbp/c2b//" + ident,
                          pretty_host="www.bystrobank.ru",
                          sni="other.example")
+        self.addon.request(flow)
+        self.assertIsNone(flow.response)
+
+    def test_subresource_and_iframe_do_not_redirect(self):
+        ident = "BD20100006729KI68FRAG0TSNJUBPB3S"
+        for headers in (
+            {"Sec-Fetch-Mode": "no-cors", "Sec-Fetch-Dest": "image"},
+            {"Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "iframe"},
+            {},
+        ):
+            with self.subTest(headers=headers):
+                flow = self.flow("www.bystrobank.ru", "/sbp/c2b//" + ident,
+                                 headers=headers)
+                self.addon.request(flow)
+                self.assertIsNone(flow.response)
+
+    def test_missing_sni_does_not_redirect(self):
+        ident = "BD20100006729KI68FRAG0TSNJUBPB3S"
+        flow = self.flow("92.61.19.254", "/sbp/c2b//" + ident,
+                         pretty_host="www.bystrobank.ru")
         self.addon.request(flow)
         self.assertIsNone(flow.response)
 

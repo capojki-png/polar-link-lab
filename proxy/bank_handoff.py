@@ -19,7 +19,9 @@ class BankHandoff:
         sni = getattr(flow.client_conn, "sni", None)
         if (request.method != "GET" or request.scheme != "https"
                 or authority != _HOST or request.port != 443
-                or (sni is not None and sni != _HOST)):
+                or sni != _HOST
+                or request.headers.get("Sec-Fetch-Mode") != "navigate"
+                or request.headers.get("Sec-Fetch-Dest") != "document"):
             return
         match = _PATH.fullmatch(request.path)
         if match is None:
