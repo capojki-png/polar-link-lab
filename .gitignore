@@ -1,4 +1,5 @@
 /android/build/
+/android-bank-handler/build/
 /safari/xcode/
 __pycache__/
 *.pyc

@@ -1,10 +1,14 @@
 # POLAR Link Lab
 
-Open-source link handoff experiments. This repository contains an [Android setup app](android/README.md), a [Mac proxy with an iPhone certificate profile generator](proxy/README.md), and [Safari extension source](safari/README.md) for a narrow BystroBank-to-POLAR review handoff.
+Open-source link handoff experiments. This repository contains a [user-selected Android link handler](android-bank-handler/README.md), the earlier [Android lab setup app](android/README.md), a [Mac proxy with an iPhone certificate profile generator](proxy/README.md), and [Safari extension source](safari/README.md) for a narrow BystroBank-to-POLAR review handoff.
 
-The proxy recognizes only `.test` lab domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. It does not process a real payment, call POLAR Wallet's payment API, or redirect a real bank. The separate Safari extension source is not packaged or installed here; it targets one real bank URL shape and routes to POLAR's read-only review, where payment still requires further action.
+The original lab proxy recognizes only `.test` domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. A separate [local bank proxy probe](proxy/BANK-HANDOFF.md) and the Android link handler route one exact real-bank URL shape to POLAR's read-only review. Neither component makes a payment. The Safari extension source is not packaged or installed here.
 
 ## What to try
+
+For the Android link handoff, build [POLAR Link](android-bank-handler/README.md), then explicitly select `www.bystrobank.ru` in Android's **Open by default** settings. This path does not use a proxy or certificate. The payment route in the wallet must be deployed and separately accepted before real use.
+
+For the original isolated lab:
 
 1. Run the proxy on a trusted local network using [the proxy instructions](proxy/README.md).
 2. On Android, build and install [the client](android/README.md), then configure the network proxy and public lab CA manually.
