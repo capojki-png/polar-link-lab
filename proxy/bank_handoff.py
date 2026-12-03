@@ -13,8 +13,13 @@ _DESTINATION = "https://t.me/PolarWallet_bot?startapp=bankqr_"
 class BankHandoff:
     def request(self, flow: http.HTTPFlow) -> None:
         request = flow.request
+        # In WireGuard mode request.host is the destination IP. pretty_host
+        # preserves the HTTP authority, while SNI must agree when present.
+        authority = request.pretty_host
+        sni = getattr(flow.client_conn, "sni", None)
         if (request.method != "GET" or request.scheme != "https"
-                or request.host != _HOST or request.port != 443):
+                or authority != _HOST or request.port != 443
+                or (sni is not None and sni != _HOST)):
             return
         match = _PATH.fullmatch(request.path)
         if match is None:

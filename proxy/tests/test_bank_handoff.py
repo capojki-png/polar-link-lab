@@ -25,10 +25,14 @@ class BankHandoffTests(unittest.TestCase):
         spec.loader.exec_module(mod)
         cls.addon = mod.BankHandoff()
 
-    def flow(self, host, path, method="GET", scheme="https", port=443):
-        request = types.SimpleNamespace(host=host, path=path, method=method,
+    def flow(self, host, path, method="GET", scheme="https", port=443,
+             pretty_host=None, sni=None):
+        request = types.SimpleNamespace(host=host, pretty_host=pretty_host or host,
+                                        path=path, method=method,
                                         scheme=scheme, port=port)
-        return types.SimpleNamespace(request=request, response=None)
+        return types.SimpleNamespace(request=request,
+                                     client_conn=types.SimpleNamespace(sni=sni),
+                                     response=None)
 
     def test_exact_link_redirects_to_polar_review(self):
         ident = "BD20100006729KI68FRAG0TSNJUBPB3S"
@@ -40,6 +44,22 @@ class BankHandoffTests(unittest.TestCase):
                          "https://t.me/PolarWallet_bot?startapp=bankqr_" + ident)
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertEqual(body, b"")
+
+    def test_wireguard_ip_destination_uses_authority_and_sni(self):
+        ident = "BD20100006729KI68FRAG0TSNJUBPB3S"
+        flow = self.flow("92.61.19.254", "/sbp/c2b//" + ident,
+                         pretty_host="www.bystrobank.ru",
+                         sni="www.bystrobank.ru")
+        self.addon.request(flow)
+        self.assertEqual(flow.response[0], 302)
+
+    def test_wireguard_sni_mismatch_does_not_redirect(self):
+        ident = "BD20100006729KI68FRAG0TSNJUBPB3S"
+        flow = self.flow("92.61.19.254", "/sbp/c2b//" + ident,
+                         pretty_host="www.bystrobank.ru",
+                         sni="other.example")
+        self.addon.request(flow)
+        self.assertIsNone(flow.response)
 
     def test_other_requests_pass_through_unmodified(self):
         ident = "BD" + "A1" * 15

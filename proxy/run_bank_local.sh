@@ -35,6 +35,7 @@ exec mitmdump --mode regular --listen-host "$HOST" --listen-port "$PORT" \
   --proxyauth "@$STATE_DIR/proxy.htpasswd" \
   --allow-hosts '^www\.bystrobank\.ru:443$' \
   --set "confdir=$STATE_DIR/mitm" \
+  --set "ssl_verify_upstream_trusted_ca=$SCRIPT_DIR/trust/russian_trusted_root_ca_pem.crt" \
   --set block_global=true --set block_private=false \
   --set upstream_cert=false --set connection_strategy=lazy \
   --flow-detail 0 --quiet -s "$SCRIPT_DIR/bank_handoff.py"
