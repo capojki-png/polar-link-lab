@@ -3,10 +3,15 @@ package ru.polar.bankhandoff;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.verify.domain.DomainVerificationManager;
+import android.content.pm.verify.domain.DomainVerificationUserState;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.view.accessibility.AccessibilityManager;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -15,6 +20,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public final class MainActivity extends Activity {
+    private TextView autoStatus;
+    private TextView systemStatus;
+    private TextView linkStatus;
+
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         LinearLayout root = new LinearLayout(this);
@@ -22,35 +31,42 @@ public final class MainActivity extends Activity {
         root.setPadding(24, 32, 24, 24);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         ScrollView scroll = new ScrollView(this);
-        scroll.addView(root);
+        scroll.setFillViewport(true);
+        scroll.addView(root, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
         label(root, "POLAR Link", 26, Color.WHITE);
         label(root, "Оплата через POLAR", 19, Color.rgb(255, 195, 86));
         label(root, "При выборе АБ Россия на странице оплаты Android может открыть POLAR. Включите обработку ссылок для abrdirect.ru в системных настройках. VPN и сертификат не нужны. Требуется Android 12 или новее.", 17, Color.LTGRAY);
-        label(root, "В Telegram передаётся только BD-код из ссылки АБ Россия. Сумма из адреса игнорируется: перед оплатой POLAR покажет получателя и сумму, полученные при проверке кассой. Сверьте их с заказом и подтвердите оплату отдельно.", 15, Color.LTGRAY);
+        label(root, "В ссылку https://t.me/PolarWallet_bot передаётся только BD-код из адреса АБ Россия. Android откроет её через выбранный обработчик: Telegram или браузер. Сумма из адреса игнорируется: перед оплатой POLAR покажет получателя и сумму, полученные при проверке кассой. Сверьте их с заказом и подтвердите оплату отдельно.", 15, Color.LTGRAY);
         label(root, "Если сайт сам перенаправил вас в Chrome и открылся банк, выберите «Поделиться» → «POLAR Link», затем подтвердите открытие. Это передаст полную ссылку без доступа к остальным страницам.", 15, Color.LTGRAY);
-        label(root, "Автопереход из Chrome — отдельная опция. Android выдаёт службе широкое разрешение на просмотр экрана устройства. Реализация POLAR Link обрабатывает события только Chrome и читает в нём строку адреса и индикатор защищённого соединения. Только точный адрес https://abrdirect.ru/c2b/qr/BD… откроет POLAR. Данные страницы, другие адреса и история не сохраняются и не отправляются. Если Chrome не покажет знакомый индикатор защищённого соединения, переход останется в браузере.", 15, Color.LTGRAY);
-        TextView autoStatus = new TextView(this);
+        label(root, "Автопереход из Chrome — отдельная опция. Android выдаёт службе широкое разрешение на просмотр экрана устройства. Служба читает строку адреса Chrome, признак инкогнито и индикатор защищённого соединения. События других приложений используются только для очистки временного состояния; их содержимое не читается. Любой сайт может сам перенаправить Chrome на точный адрес https://abrdirect.ru/c2b/qr/BD…; тогда ссылка POLAR откроется через выбранный обработчик без отдельного подтверждения в POLAR Link. Другие адреса временно сравниваются в памяти, но не сохраняются в хранилище и не отправляются. При неизвестном состоянии Chrome переход останется в браузере.", 15, Color.LTGRAY);
+        autoStatus = new TextView(this);
         autoStatus.setTextColor(Color.WHITE);
         autoStatus.setTextSize(15);
         root.addView(autoStatus);
-        Runnable updateAutoStatus = () -> autoStatus.setText(getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE)
-                .getBoolean(ChromeLinkService.ENABLED, false)
-                ? "Автопереход разрешён в POLAR Link. Проверьте, что служба также включена в настройках Android."
-                : "Автопереход выключен в POLAR Link.");
-        updateAutoStatus.run();
+        systemStatus = new TextView(this);
+        systemStatus.setTextColor(Color.WHITE);
+        systemStatus.setTextSize(15);
+        root.addView(systemStatus);
+        linkStatus = new TextView(this);
+        linkStatus.setTextColor(Color.WHITE);
+        linkStatus.setTextSize(15);
+        root.addView(linkStatus);
+        refreshStatus();
         button(root, "Разрешить автопереход из Chrome", () -> {
             getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE).edit()
                     .putBoolean(ChromeLinkService.ENABLED, true).apply();
-            updateAutoStatus.run();
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            refreshStatus();
+            openAccessibilitySettings();
         });
         button(root, "Выключить автопереход из Chrome", () -> {
             getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE).edit()
                     .putBoolean(ChromeLinkService.ENABLED, false).apply();
-            updateAutoStatus.run();
+            refreshStatus();
         });
-        label(root, "Чтобы вернуть обычный переход в банк, откройте эти же настройки и выключите «Открывать поддерживаемые ссылки». Вы можете включить их снова в любой момент.", 15, Color.LTGRAY);
+        label(root, "Для полного выключения: выключите автопереход кнопкой выше, откройте настройки службы Android и отзовите доступ «POLAR Link · Chrome», затем в настройках ссылок выключите «Открывать поддерживаемые ссылки» для abrdirect.ru. Это два независимых способа перехода.", 15, Color.LTGRAY);
+        button(root, "Настройки службы Android", this::openAccessibilitySettings);
         button(root, "Включить или отключить переход", () -> {
             Intent settings = new Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
                     Uri.parse("package:" + getPackageName()));
@@ -59,6 +75,49 @@ public final class MainActivity extends Activity {
                 Toast.makeText(this, "Откройте настройки приложения → Открывать по умолчанию", Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (autoStatus != null) refreshStatus();
+    }
+
+    private void refreshStatus() {
+        boolean localEnabled = getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE)
+                .getBoolean(ChromeLinkService.ENABLED, false);
+        autoStatus.setText(localEnabled ? "Автопереход в POLAR Link: разрешён" : "Автопереход в POLAR Link: выключен");
+        AccessibilityManager manager = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        String serviceId = getPackageName() + "/" + ChromeLinkService.class.getName();
+        boolean systemEnabled = false;
+        if (manager != null) {
+            for (AccessibilityServiceInfo info : manager.getEnabledAccessibilityServiceList(
+                    AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) {
+                if (serviceId.equals(info.getId())) { systemEnabled = true; break; }
+            }
+        }
+        systemStatus.setText(systemEnabled ? "Служба Android: включена" : "Служба Android: выключена");
+        linkStatus.setText(appLinksEnabled() ? "Ссылки abrdirect.ru: включены" : "Ссылки abrdirect.ru: выключены или не подтверждены");
+    }
+
+    private boolean appLinksEnabled() {
+        DomainVerificationManager manager = getSystemService(DomainVerificationManager.class);
+        if (manager == null) return false;
+        try {
+            DomainVerificationUserState state = manager.getDomainVerificationUserState(getPackageName());
+            if (state == null || !state.isLinkHandlingAllowed()) return false;
+            Integer host = state.getHostToStateMap().get("abrdirect.ru");
+            return host != null && (host == DomainVerificationUserState.DOMAIN_STATE_SELECTED
+                    || host == DomainVerificationUserState.DOMAIN_STATE_VERIFIED);
+        } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    private void openAccessibilitySettings() {
+        try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+        catch (ActivityNotFoundException | SecurityException ignored) {
+            Toast.makeText(this, "Откройте настройки Android → Специальные возможности", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void label(LinearLayout root, String value, int size, int color) {

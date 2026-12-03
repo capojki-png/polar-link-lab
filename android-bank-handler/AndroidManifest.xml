@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.polar.bankhandoff">
+    <queries><package android:name="com.android.chrome"/></queries>
     <application android:allowBackup="false" android:label="POLAR Link"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name="ru.polar.bankhandoff.MainActivity" android:exported="true">
