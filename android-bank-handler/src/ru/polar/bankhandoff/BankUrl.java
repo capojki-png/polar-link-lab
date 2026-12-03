@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class BankUrl {
-    private static final Pattern PATH = Pattern.compile("^/c2b/qr/([AB]D[A-Z0-9]{30})$");
+    private static final Pattern PATH = Pattern.compile("^/c2b/qr/(BD[A-Z0-9]{30})$");
 
     private BankUrl() {}
 
@@ -19,7 +19,7 @@ final class BankUrl {
                     || (uri.getPort() != -1 && uri.getPort() != 443)
                     || uri.getRawUserInfo() != null) return null;
             // Third-party query/fragment parameters are discarded. The wallet
-            // receives only the AD or BD identifier, never a client sum.
+            // receives only the BD identifier, never a client sum.
             Matcher match = PATH.matcher(uri.getRawPath());
             return match.matches() ? match.group(1) : null;
         } catch (URISyntaxException | NullPointerException ignored) {

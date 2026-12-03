@@ -5,12 +5,11 @@ public final class BankUrlTest {
         String id = "AD000000000000000000000000000001";
         String bd = "BD000000000000000000000000000002";
         String url = "https://abrdirect.ru/c2b/qr/" + id;
-        equal(id, BankUrl.identifier(url));
+        equal(null, BankUrl.identifier(url));
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd));
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?sum=1#ignored"));
-        equal(id, BankUrl.identifier("https://ABRDIRECT.RU:443/c2b/qr/" + id));
-        equal(id, BankUrl.identifier(url + "?type=01&sum=999999#ignored"));
-        equal("https://t.me/PolarWallet_bot?startapp=bankqr_abr_" + id, BankUrl.polarUrl(id));
+        equal(bd, BankUrl.identifier("https://ABRDIRECT.RU:443/c2b/qr/" + bd));
+        equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?type=01&sum=999999#ignored"));
         equal("https://t.me/PolarWallet_bot?startapp=bankqr_abr_" + bd, BankUrl.polarUrl(bd));
         for (String invalid : new String[] {
                 "http://abrdirect.ru/c2b/qr/" + id,
