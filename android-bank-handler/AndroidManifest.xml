@@ -16,7 +16,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="abrdirect.ru"
-                    android:pathAdvancedPattern="/c2b/qr/AD[A-Z0-9]{30}"/>
+                    android:pathAdvancedPattern="/c2b/qr/[AB]D[A-Z0-9]{30}"/>
             </intent-filter>
         </activity>
     </application>

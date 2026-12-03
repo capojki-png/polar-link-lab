@@ -2,7 +2,7 @@
 
 Open-source link handoff experiments. This repository contains a [user-selected Android link handler for ABR Direct](android-bank-handler/README.md), the earlier [Android lab setup app](android/README.md), a [Mac proxy with an iPhone certificate profile generator](proxy/README.md), and [Safari extension source](safari/README.md) for an earlier narrow BystroBank handoff experiment.
 
-The original lab proxy recognizes only `.test` domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. A separate [local bank proxy probe](proxy/BANK-HANDOFF.md) tests the earlier BystroBank path. The current Android app tests whether an exact `abrdirect.ru/c2b/qr/AD…` link opens Telegram; its AD payment route is not yet available in the public wallet. Neither component makes a payment. The Safari extension source is not packaged or installed here.
+The original lab proxy recognizes only `.test` domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. A separate [local bank proxy probe](proxy/BANK-HANDOFF.md) tests the earlier BystroBank path. The current Android app tests whether an exact `abrdirect.ru/c2b/qr/AD…` or `BD…` link opens Telegram; its payment route is not yet available in the public wallet. Neither component makes a payment. The Safari extension source is not packaged or installed here.
 
 ## What to try
 

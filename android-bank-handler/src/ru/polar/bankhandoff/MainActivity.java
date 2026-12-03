@@ -24,7 +24,7 @@ public final class MainActivity extends Activity {
         label(root, "POLAR Link", 26, Color.WHITE);
         label(root, "Тест перехода · оплаты нет", 19, Color.rgb(255, 195, 86));
         label(root, "При выборе АБ Россия на странице оплаты Android может открыть POLAR. Включите обработку ссылок для abrdirect.ru в системных настройках. VPN и сертификат не нужны. Требуется Android 12 или новее.", 17, Color.LTGRAY);
-        label(root, "В Telegram передаётся только AD-код из ссылки. Параметры суммы игнорируются. Публичный POLAR пока не поддерживает оплату по этому переходу; тестируйте только открытие Telegram.", 15, Color.LTGRAY);
+        label(root, "В Telegram передаётся только AD- или BD-код из ссылки. Параметры суммы игнорируются. Публичный POLAR пока не поддерживает оплату по этому переходу; тестируйте только открытие Telegram.", 15, Color.LTGRAY);
         label(root, "Чтобы вернуть обычный переход в банк, откройте эти же настройки и выключите «Открывать поддерживаемые ссылки». Вы можете включить их снова в любой момент.", 15, Color.LTGRAY);
         button(root, "Включить или отключить переход", () -> {
             Intent settings = new Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
         });
         button(root, "Проверить тестовую ссылку", () -> {
             Intent link = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://abrdirect.ru/c2b/qr/AD000000000000000000000000000009"));
+                    Uri.parse("https://abrdirect.ru/c2b/qr/BD000000000000000000000000000009"));
             link.addCategory(Intent.CATEGORY_BROWSABLE);
             try { startActivity(link); }
             catch (ActivityNotFoundException | SecurityException ignored) {
