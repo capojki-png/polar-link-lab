@@ -2,13 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.polar.bankhandoff">
     <application android:allowBackup="false" android:label="POLAR Link"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name="ru.polar.bankhandoff.MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".BankLinkActivity" android:exported="true"
+        <activity android:name="ru.polar.bankhandoff.BankLinkActivity" android:exported="true"
             android:noHistory="true" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter android:autoVerify="true">
@@ -19,7 +19,7 @@
                     android:pathAdvancedPattern="/c2b/qr/BD[A-Z0-9]{30}"/>
             </intent-filter>
         </activity>
-        <activity android:name=".ShareActivity" android:exported="true"
+        <activity android:name="ru.polar.bankhandoff.ShareActivity" android:exported="true"
             android:label="Открыть в POLAR" android:noHistory="true" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar">
             <intent-filter>
@@ -28,5 +28,14 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <service android:name="ru.polar.bankhandoff.ChromeLinkService" android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:label="@string/chrome_service_label" android:description="@string/chrome_service_description">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/chrome_accessibility"/>
+        </service>
     </application>
 </manifest>

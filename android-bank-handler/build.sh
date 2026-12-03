@@ -2,9 +2,13 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-if [[ "${1:-}" != --unsigned || "$#" != 1 ]]; then
-    echo "Usage: $0 --unsigned" >&2
+if [[ "$#" != 1 || ( "${1:-}" != --unsigned && "${1:-}" != --unsigned-test ) ]]; then
+    echo "Usage: $0 --unsigned|--unsigned-test" >&2
     exit 2
+fi
+output=build/polar-bank-handoff-unsigned.apk
+if [[ "$1" == --unsigned-test ]]; then
+    output=build/polar-bank-handoff-accessibilitytest-unsigned.apk
 fi
 
 tools="${POLAR_ANDROID_BUILD:-$HOME/.polar-android-build}"
@@ -40,9 +44,14 @@ mkdir "$staging/generated" "$staging/classes" "$staging/dex"
 
 export LC_ALL=C TZ=UTC
 "$build_tools/aapt2" compile --dir res -o "$staging/resources.zip"
-"$build_tools/aapt2" link -I "$platform" --manifest AndroidManifest.xml --java "$staging/generated" \
-    --min-sdk-version 31 --target-sdk-version 34 --version-code 8 --version-name 1.0.0-rc3 \
-    -o "$staging/package.apk" "$staging/resources.zip"
+link_args=(-I "$platform" --manifest AndroidManifest.xml --java "$staging/generated")
+if [[ "$1" == --unsigned-test ]]; then
+    link_args+=(--rename-manifest-package ru.polar.bankhandoff.accessibilitytest
+        --custom-package ru.polar.bankhandoff)
+fi
+link_args+=(--min-sdk-version 31 --target-sdk-version 34 --version-code 9
+    --version-name 1.0.0-rc4 -o "$staging/package.apk" "$staging/resources.zip")
+"$build_tools/aapt2" link "${link_args[@]}"
 
 "$javac" -encoding UTF-8 --release 8 -classpath "$platform" -d "$staging/classes" \
     src/ru/polar/bankhandoff/*.java "$staging/generated"/ru/polar/bankhandoff/R.java
@@ -59,5 +68,5 @@ export LC_ALL=C TZ=UTC
 
 "$build_tools/zipalign" -f 4 "$staging/package.apk" "$staging/aligned.apk"
 "$build_tools/zipalign" -c 4 "$staging/aligned.apk"
-mv "$staging/aligned.apk" build/polar-bank-handoff-unsigned.apk
-printf '%s\n' "$PWD/build/polar-bank-handoff-unsigned.apk"
+mv "$staging/aligned.apk" "$output"
+printf '%s\n' "$PWD/$output"
