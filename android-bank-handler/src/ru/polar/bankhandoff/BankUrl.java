@@ -1,8 +1,6 @@
 package ru.polar.bankhandoff;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,21 +28,9 @@ final class BankUrl {
         }
     }
 
-    static String candidateQrUrl(String id) {
+    static String telegramStartUrl(String id) {
         if (id == null || !ID.matcher(id).matches()) throw new IllegalArgumentException("Invalid ABR identifier");
-        // A matching wrapper ID alone does not establish a registered QR or its order.
-        return "https://qr.nspk.ru/" + id;
-    }
-
-    static String telegramShareUrl(String id) {
-        String candidate = candidateQrUrl(id);
-        String warning = "QR-кандидат: сверьте получателя, сумму и заказ в POLAR.";
-        try {
-            return "https://t.me/share/url?url=" + URLEncoder.encode(candidate, "UTF-8")
-                    + "&text=" + URLEncoder.encode(warning, "UTF-8");
-        } catch (UnsupportedEncodingException impossible) {
-            throw new AssertionError(impossible);
-        }
+        return "https://t.me/PolarWallet_bot?start=sbp_" + id;
     }
 
     static String sharedIdentifier(String text) {

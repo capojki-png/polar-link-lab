@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
-/** Validate an explicitly shared bank URL before opening Telegram's chat selector. */
+/** Validate an explicitly shared bank URL before opening the POLAR bot. */
 public final class ShareActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

@@ -42,11 +42,10 @@ public final class ChromeConfirmActivity extends Activity {
                 : "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.",
                 17, Color.LTGRAY);
         label(root, "ID: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
-        label(root, "Возможная ссылка для отправки: " + BankUrl.candidateQrUrl(id), 17, Color.WHITE);
-        label(root, "Любой сайт мог перенаправить браузер на этот адрес. Ссылка НСПК из ID — неподтверждённый кандидат, а не проверенный платёж вашего заказа. Выберите Telegram → @PolarWallet_bot, проверьте текст и нажмите «Отправить» сами. Затем сравните получателя, сумму и заказ в POLAR.",
+        label(root, "Любой сайт мог перенаправить браузер на этот адрес. Telegram получит только ID банковской ссылки, без QR и суммы. Если Telegram покажет «Запустить», нажмите его сами. До обновления бота ID может не появиться в POLAR. Этот переход не подтверждает платёж.",
                 17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText("Выбрать чат и отправить самому");
+        open.setText("Открыть бота в Telegram");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             if (!handoffStillAuthorized()) { finish(); return; }

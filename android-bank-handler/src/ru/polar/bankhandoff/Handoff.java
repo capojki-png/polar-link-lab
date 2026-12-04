@@ -3,12 +3,12 @@ package ru.polar.bankhandoff;
 import android.content.Intent;
 import android.net.Uri;
 
-/** A Telegram Share link leaves chat selection and sending to the user. */
+/** A bot deep link carries only an unverified ABR wrapper identifier. */
 final class Handoff {
     private Handoff() {}
 
     static Intent intent(String id) {
-        return new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramShareUrl(id)))
+        return new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramStartUrl(id)))
                 .addCategory(Intent.CATEGORY_BROWSABLE);
     }
 }
