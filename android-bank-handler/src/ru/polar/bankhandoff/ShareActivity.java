@@ -32,15 +32,12 @@ public final class ShareActivity extends Activity {
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         setContentView(root);
-        boolean bd = BankUrl.route(id) == BankUrl.Route.TELEGRAM_QR_DRAFT;
-        label(root, bd ? "Открыть черновик в Telegram" : "Просмотреть ID в POLAR", 24, Color.WHITE);
+        label(root, "Открыть ID в Telegram", 24, Color.WHITE);
         label(root, "Код АБ Россия: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 18, Color.LTGRAY);
-        label(root, bd
-                ? "Telegram получит платёжный BD-код. Не меняйте QR-ссылку; нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно."
-                : "Этот ID не является BD QR-кодом. Откроется только локальный просмотр; ссылка НСПК и платёж не создаются.",
+        label(root, "Telegram или выбранный браузер получит этот ID для @PolarWallet_bot. Получатель и сумма пока не проверены. Открытие бота не создаёт платёж; перед оплатой сверьте реквизиты с заказом.",
                 17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText(bd ? "Открыть черновик" : "Просмотреть ID");
+        open.setText("Открыть Telegram");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             try { startActivity(Handoff.intent(this, id)); }

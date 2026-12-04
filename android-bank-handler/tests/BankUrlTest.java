@@ -10,26 +10,24 @@ public final class BankUrlTest {
         equal(other, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + other));
         equal("00000000000000000000000000000000", BankUrl.identifier(
                 "https://abrdirect.ru/c2b/qr/00000000000000000000000000000000"));
-        equal(BankUrl.Route.READ_ONLY_REVIEW, BankUrl.route(id));
-        equal(BankUrl.Route.READ_ONLY_REVIEW, BankUrl.route(other));
-        equal(BankUrl.Route.TELEGRAM_QR_DRAFT, BankUrl.route(bd));
+        equal("https://t.me/PolarWallet_bot?start=sbp_" + id, BankUrl.telegramStartUrl(id));
+        equal("https://t.me/PolarWallet_bot?start=sbp_" + bd, BankUrl.telegramStartUrl(bd));
+        equal("https://t.me/PolarWallet_bot?start=sbp_" + other, BankUrl.telegramStartUrl(other));
         String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         for (int first = 0; first < alphabet.length(); first++) {
             for (int second = 0; second < alphabet.length(); second++) {
                 String candidate = "" + alphabet.charAt(first) + alphabet.charAt(second)
                         + "000000000000000000000000000000";
                 equal(candidate, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + candidate));
-                equal(candidate.startsWith("BD") ? BankUrl.Route.TELEGRAM_QR_DRAFT
-                        : BankUrl.Route.READ_ONLY_REVIEW, BankUrl.route(candidate));
+                equal("https://t.me/PolarWallet_bot?start=sbp_" + candidate,
+                        BankUrl.telegramStartUrl(candidate));
             }
         }
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd));
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?sum=1#ignored"));
         equal(bd, BankUrl.identifier("https://ABRDIRECT.RU:443/c2b/qr/" + bd));
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?type=01&sum=999999#ignored"));
-        equal("https://t.me/PolarWallet_bot?text=https%3A%2F%2Fqr.nspk.ru%2F" + bd,
-                BankUrl.telegramDraftUrl(bd));
-        for (String invalidId : new String[] {null, "", "AD" + bd.substring(2),
+        for (String invalidId : new String[] {null, "",
                 bd.toLowerCase(), bd.substring(0, bd.length() - 1), bd + "9", bd + "&text=evil"}) {
             throwsInvalidId(invalidId);
         }
@@ -67,10 +65,10 @@ public final class BankUrlTest {
 
     private static void throwsInvalidId(String id) {
         try {
-            BankUrl.telegramDraftUrl(id);
+            BankUrl.telegramStartUrl(id);
         } catch (IllegalArgumentException expected) {
             return;
         }
-        throw new AssertionError("Non-BD or malformed ID was accepted for QR draft");
+        throw new AssertionError("Malformed ID was accepted for Telegram start");
     }
 }

@@ -17,36 +17,30 @@ import android.widget.Toast;
 /** An explicit user gesture is required for manual review and unverified Chrome builds. */
 public final class ChromeConfirmActivity extends Activity {
     static final String EXTRA_ID = "ru.polar.bankhandoff.chrome.ID";
-    static final String EXTRA_MANUAL_AD = "ru.polar.bankhandoff.chrome.MANUAL_AD";
+    static final String EXTRA_MANUAL_ENTRY = "ru.polar.bankhandoff.chrome.MANUAL_ENTRY";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         String rawId = getIntent().getStringExtra(EXTRA_ID);
         String id = BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + rawId);
         if (id == null || !id.equals(rawId)) { finish(); return; }
-        boolean bd = BankUrl.route(id) == BankUrl.Route.TELEGRAM_QR_DRAFT;
-        boolean manualAd = getIntent().getBooleanExtra(EXTRA_MANUAL_AD, false);
-        if (manualAd && bd) { finish(); return; }
+        boolean manualEntry = getIntent().getBooleanExtra(EXTRA_MANUAL_ENTRY, false);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         setContentView(root);
-        label(root, manualAd ? "Вы ввели ссылку АБ Россия в Chrome"
+        label(root, manualEntry ? "Вы ввели ссылку АБ Россия в Chrome"
                 : "Chrome открыл ссылку АБ Россия", 24, Color.WHITE);
-        label(root, manualAd
-                ? "POLAR увидел точный адрес с ID, отличным от BD, в строке Chrome. Переход не произойдёт без вашего подтверждения. Если это приватная вкладка, вернитесь в Chrome."
+        label(root, manualEntry
+                ? "POLAR увидел точный адрес с ID в строке Chrome. Переход не произойдёт без вашего подтверждения. Если это приватная вкладка, вернитесь в Chrome."
                 : "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.",
                 17, Color.LTGRAY);
         label(root, "ID: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
-        label(root, manualAd
-                ? "Откроется только локальный просмотр ID. Получатель и сумма не проверены; ссылка НСПК и платёж не создаются."
-                : bd
-                ? "Любой сайт мог перенаправить браузер на этот адрес. При открытии t.me платёжный BD-код увидит Telegram или выбранный браузер. QR-ссылка появится как черновик: не меняйте её и нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно."
-                : "Любой сайт мог перенаправить браузер на этот адрес. ID не является BD QR-кодом: откроется только локальный просмотр. Ссылка НСПК и платёж не создаются.",
+        label(root, "Любой сайт мог перенаправить браузер на этот адрес. Telegram или выбранный браузер получит ID для @PolarWallet_bot. Получатель и сумма не проверены; открытие бота не создаёт платёж. Перед оплатой сверьте реквизиты с заказом.",
                 17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText(bd ? "Открыть черновик в Telegram" : "Просмотреть ID");
+        open.setText("Открыть Telegram");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             if (!handoffStillAuthorized()) { finish(); return; }

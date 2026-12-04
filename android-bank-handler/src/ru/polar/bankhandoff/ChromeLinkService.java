@@ -71,7 +71,7 @@ public final class ChromeLinkService extends AccessibilityService {
         cancelSource();
         if (manualEntry.canConfirm(observation.id, observation.windowId,
                 SystemClock.elapsedRealtime())) {
-            scheduleManualReview(observation);
+            scheduleManualHandoff(observation);
             return;
         }
         if (manualEntry.isPending(SystemClock.elapsedRealtime())) {
@@ -109,7 +109,7 @@ public final class ChromeLinkService extends AccessibilityService {
         handler.postDelayed(pendingTargetCheck, 750);
     }
 
-    private void scheduleManualReview(Observation observation) {
+    private void scheduleManualHandoff(Observation observation) {
         if (pendingTargetCheck != null) return;
         String target = observation.url;
         String id = observation.id;
@@ -127,7 +127,7 @@ public final class ChromeLinkService extends AccessibilityService {
             transition.clear();
             Intent confirm = new Intent(this, ChromeConfirmActivity.class);
             confirm.putExtra(ChromeConfirmActivity.EXTRA_ID, id);
-            confirm.putExtra(ChromeConfirmActivity.EXTRA_MANUAL_AD, true);
+            confirm.putExtra(ChromeConfirmActivity.EXTRA_MANUAL_ENTRY, true);
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try { startActivity(confirm); } catch (RuntimeException ignored) { clear(); }
         };

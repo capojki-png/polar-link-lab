@@ -3,7 +3,7 @@ package ru.polar.bankhandoff;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** A short-lived, read-only gate for exact non-BD URLs entered into Chrome's focused URL bar. */
+/** A short-lived confirmation gate for exact URLs entered into Chrome's focused URL bar. */
 final class ChromeManualEntry {
     static final long MAX_AGE_MS = 15000;
     private static final Pattern EXACT = Pattern.compile(
@@ -18,7 +18,6 @@ final class ChromeManualEntry {
         Matcher match = EXACT.matcher(text);
         if (!match.matches()) return false;
         String candidate = match.group(1);
-        if (BankUrl.route(candidate) != BankUrl.Route.READ_ONLY_REVIEW) return false;
         id = candidate;
         windowId = observedWindowId;
         typedAt = nowMs;

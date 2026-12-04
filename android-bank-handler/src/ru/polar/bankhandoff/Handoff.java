@@ -9,10 +9,7 @@ final class Handoff {
     private Handoff() {}
 
     static Intent intent(Context context, String id) {
-        if (BankUrl.route(id) == BankUrl.Route.TELEGRAM_QR_DRAFT) {
-            return new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)))
-                    .addCategory(Intent.CATEGORY_BROWSABLE);
-        }
-        return new Intent(context, ReviewActivity.class).putExtra(ReviewActivity.EXTRA_ID, id);
+        return new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramStartUrl(id)))
+                .addCategory(Intent.CATEGORY_BROWSABLE);
     }
 }

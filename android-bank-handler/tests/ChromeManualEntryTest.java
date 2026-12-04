@@ -13,9 +13,10 @@ public final class ChromeManualEntryTest {
         no(gate.observeFocused(URL + "?sum=1", 7, 1000), "no query on typed URL");
         no(gate.observeFocused(URL + "/", 7, 1000), "exact path required");
         no(gate.observeFocused("https://evil.example/c2b/qr/" + AD, 7, 1000), "exact host required");
-        no(gate.observeFocused("https://abrdirect.ru/c2b/qr/" + BD, 7, 1000), "BD has no manual review path");
-        yes(gate.observeFocused("https://abrdirect.ru/c2b/qr/" + OTHER, 7, 1000), "other non-BD IDs are read-only");
-        yes(gate.canConfirm(OTHER, 7, 1100), "other non-BD target can be reviewed");
+        yes(gate.observeFocused("https://abrdirect.ru/c2b/qr/" + BD, 7, 1000), "BD manual input needs confirmation");
+        yes(gate.canConfirm(BD, 7, 1100), "BD target can be handed to Telegram");
+        yes(gate.observeFocused("https://abrdirect.ru/c2b/qr/" + OTHER, 7, 1000), "other IDs need confirmation");
+        yes(gate.canConfirm(OTHER, 7, 1100), "other target can be handed to Telegram");
         gate.clear();
         yes(gate.observeFocused(URL, 7, 1000), "exact AD input");
         no(gate.canConfirm(AD, 8, 1200), "different window");

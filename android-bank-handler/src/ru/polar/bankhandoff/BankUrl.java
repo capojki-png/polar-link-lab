@@ -1,8 +1,6 @@
 package ru.polar.bankhandoff;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -10,8 +8,6 @@ import java.util.regex.Pattern;
 final class BankUrl {
     private static final Pattern PATH = Pattern.compile("^/c2b/qr/([A-Z0-9]{32})$");
     private static final Pattern ID = Pattern.compile("^[A-Z0-9]{32}$");
-
-    enum Route { TELEGRAM_QR_DRAFT, READ_ONLY_REVIEW }
 
     private BankUrl() {}
 
@@ -32,19 +28,9 @@ final class BankUrl {
         }
     }
 
-    static Route route(String id) {
+    static String telegramStartUrl(String id) {
         if (id == null || !ID.matcher(id).matches()) throw new IllegalArgumentException("Invalid ABR identifier");
-        return id.startsWith("BD") ? Route.TELEGRAM_QR_DRAFT : Route.READ_ONLY_REVIEW;
-    }
-
-    static String telegramDraftUrl(String id) {
-        if (route(id) != Route.TELEGRAM_QR_DRAFT) throw new IllegalArgumentException("Only BD has a QR draft");
-        String qr = "https://qr.nspk.ru/" + id;
-        try {
-            return "https://t.me/PolarWallet_bot?text=" + URLEncoder.encode(qr, "UTF-8");
-        } catch (UnsupportedEncodingException impossible) {
-            throw new AssertionError(impossible);
-        }
+        return "https://t.me/PolarWallet_bot?start=sbp_" + id;
     }
 
     static String sharedIdentifier(String text) {
