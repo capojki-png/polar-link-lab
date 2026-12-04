@@ -50,7 +50,7 @@ public final class ChromeConfirmActivity extends Activity {
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             if (!handoffStillAuthorized()) { finish(); return; }
-            try { startActivity(Handoff.shareIntent(id)); }
+            try { startActivity(Handoff.intent(id)); }
             catch (ActivityNotFoundException | SecurityException ignored) {
                 Toast.makeText(this, "Приложение для открытия ссылки не найдено", Toast.LENGTH_LONG).show();
             }

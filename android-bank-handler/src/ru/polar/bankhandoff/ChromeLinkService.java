@@ -101,7 +101,7 @@ public final class ChromeLinkService extends AccessibilityService {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(confirm); } catch (RuntimeException ignored) { clear(); }
             } else if (action == ChromeVersionPolicy.Action.AUTO) {
-                Intent handoff = Handoff.consentIntent(this, current.id);
+                Intent handoff = Handoff.intent(current.id);
                 handoff.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(handoff); } catch (RuntimeException ignored) { clear(); }
             }

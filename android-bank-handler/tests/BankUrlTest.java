@@ -13,6 +13,9 @@ public final class BankUrlTest {
         equal("https://qr.nspk.ru/" + id, BankUrl.candidateQrUrl(id));
         equal("https://qr.nspk.ru/" + bd, BankUrl.candidateQrUrl(bd));
         equal("https://qr.nspk.ru/" + other, BankUrl.candidateQrUrl(other));
+        shareCarriesOnlyCandidate(id);
+        shareCarriesOnlyCandidate(bd);
+        shareCarriesOnlyCandidate(other);
         String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         for (int first = 0; first < alphabet.length(); first++) {
             for (int second = 0; second < alphabet.length(); second++) {
@@ -20,6 +23,7 @@ public final class BankUrlTest {
                         + "000000000000000000000000000000";
                 equal(candidate, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + candidate));
                 equal("https://qr.nspk.ru/" + candidate, BankUrl.candidateQrUrl(candidate));
+                shareCarriesOnlyCandidate(candidate);
             }
         }
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd));
@@ -28,6 +32,8 @@ public final class BankUrlTest {
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?type=01&sum=999999#ignored"));
         equal("https://qr.nspk.ru/" + bd, BankUrl.candidateQrUrl(BankUrl.identifier(
                 "https://abrdirect.ru/c2b/qr/" + bd + "?sum=999999&type=01#ignored")));
+        shareCarriesOnlyCandidate(BankUrl.identifier(
+                "https://abrdirect.ru/c2b/qr/" + bd + "?sum=999999&type=01#ignored"));
         for (String invalidId : new String[] {null, "",
                 bd.toLowerCase(), bd.substring(0, bd.length() - 1), bd + "9", bd + "&text=evil"}) {
             throwsInvalidId(invalidId);
@@ -65,11 +71,27 @@ public final class BankUrlTest {
     }
 
     private static void throwsInvalidId(String id) {
+        boolean candidateRejected = false;
+        boolean shareRejected = false;
         try {
             BankUrl.candidateQrUrl(id);
         } catch (IllegalArgumentException expected) {
-            return;
+            candidateRejected = true;
         }
-        throw new AssertionError("Malformed ID was accepted for QR candidate");
+        try {
+            BankUrl.telegramShareUrl(id);
+        } catch (IllegalArgumentException expected) {
+            shareRejected = true;
+        }
+        if (!candidateRejected || !shareRejected)
+            throw new AssertionError("Malformed ID was accepted for QR candidate or share");
+    }
+
+    private static void shareCarriesOnlyCandidate(String id) {
+        String link = BankUrl.telegramShareUrl(id);
+        if (!link.startsWith("https://t.me/share/url?url=https%3A%2F%2Fqr.nspk.ru%2F" + id + "&text="))
+            throw new AssertionError("Unexpected Telegram share URL: " + link);
+        if (link.contains("sum=") || link.contains("type=") || link.contains("start=sbp_"))
+            throw new AssertionError("Unexpected payment parameters in Telegram share URL");
     }
 }
