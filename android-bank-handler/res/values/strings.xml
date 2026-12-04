@@ -1,5 +1,5 @@
 <resources>
     <string name="unused">POLAR Link</string>
     <string name="chrome_service_label">POLAR Link · Chrome</string>
-    <string name="chrome_service_description">Проверяет адрес Chrome, признак инкогнито и защищённое соединение. В событиях других приложений читает только имя пакета. При переходе по точной ссылке АБ Россия открывает выбор чата Telegram; ручной ввод требует подтверждения.</string>
+    <string name="chrome_service_description">Проверяет адрес Chrome, признак инкогнито и защищённое соединение. В событиях других приложений читает только имя пакета. При переходе по точной ссылке АБ Россия открывает бота POLAR с ID; ручной ввод требует подтверждения.</string>
 </resources>
