@@ -10,7 +10,12 @@ public final class BankUrlTest {
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?sum=1#ignored"));
         equal(bd, BankUrl.identifier("https://ABRDIRECT.RU:443/c2b/qr/" + bd));
         equal(bd, BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + bd + "?type=01&sum=999999#ignored"));
-        equal("https://t.me/PolarWallet_bot?startapp=bankqr_abr_" + bd, BankUrl.polarUrl(bd));
+        equal("https://t.me/PolarWallet_bot?text=https%3A%2F%2Fqr.nspk.ru%2F" + bd,
+                BankUrl.telegramDraftUrl(bd));
+        for (String invalidId : new String[] {null, "", "AD" + bd.substring(2),
+                bd.toLowerCase(), bd.substring(0, bd.length() - 1), bd + "9", bd + "&text=evil"}) {
+            throwsInvalidId(invalidId);
+        }
         String bankPage = "https://abrdirect.ru/c2b/qr/" + bd;
         equal(bd, BankUrl.sharedIdentifier(bankPage));
         equal(bd, BankUrl.sharedIdentifier("АБ Россия\n" + bankPage));
@@ -40,5 +45,14 @@ public final class BankUrlTest {
         if (expected == null ? actual != null : !expected.equals(actual)) {
             throw new AssertionError("Expected " + expected + ", got " + actual);
         }
+    }
+
+    private static void throwsInvalidId(String id) {
+        try {
+            BankUrl.telegramDraftUrl(id);
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+        throw new AssertionError("Malformed BD was accepted");
     }
 }

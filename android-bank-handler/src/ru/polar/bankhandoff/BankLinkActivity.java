@@ -25,7 +25,7 @@ public final class BankLinkActivity extends Activity {
             finish();
             return;
         }
-        launch(new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(id)))
+        launch(new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)))
                 .addCategory(Intent.CATEGORY_BROWSABLE));
         finish();
     }

@@ -33,18 +33,18 @@ public final class ShareActivity extends Activity {
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         setContentView(root);
-        label(root, "Открыть в POLAR", 24, Color.WHITE);
+        label(root, "Открыть черновик в Telegram", 24, Color.WHITE);
         label(root, "Код АБ Россия: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 18, Color.LTGRAY);
-        label(root, "Проверьте получателя и сумму в POLAR перед оплатой.", 17, Color.LTGRAY);
+        label(root, "Telegram получит платёжный BD-код. Не меняйте QR-ссылку; нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно.", 17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText("Открыть в POLAR");
+        open.setText("Открыть черновик");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
-            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(id)));
+            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)));
             wallet.addCategory(Intent.CATEGORY_BROWSABLE);
             try { startActivity(wallet); }
             catch (ActivityNotFoundException | SecurityException ignored) {
-                Toast.makeText(this, "Приложение для открытия POLAR не найдено", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Приложение для открытия Telegram-ссылки не найдено", Toast.LENGTH_LONG).show();
             }
             finish();
         });

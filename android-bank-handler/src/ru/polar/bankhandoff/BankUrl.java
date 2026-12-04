@@ -1,12 +1,15 @@
 package ru.polar.bankhandoff;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class BankUrl {
     private static final Pattern PATH = Pattern.compile("^/c2b/qr/(BD[A-Z0-9]{30})$");
+    private static final Pattern ID = Pattern.compile("^BD[A-Z0-9]{30}$");
 
     private BankUrl() {}
 
@@ -18,8 +21,8 @@ final class BankUrl {
                     || !"abrdirect.ru".equalsIgnoreCase(uri.getHost())
                     || (uri.getPort() != -1 && uri.getPort() != 443)
                     || uri.getRawUserInfo() != null) return null;
-            // Third-party query/fragment parameters are discarded. The wallet
-            // receives only the BD identifier, never a client sum.
+            // Third-party query/fragment parameters are discarded. The Telegram
+            // draft receives only a canonical QR URL, never a client sum.
             Matcher match = PATH.matcher(uri.getRawPath());
             return match.matches() ? match.group(1) : null;
         } catch (URISyntaxException | NullPointerException ignored) {
@@ -27,8 +30,14 @@ final class BankUrl {
         }
     }
 
-    static String polarUrl(String id) {
-        return "https://t.me/PolarWallet_bot?startapp=bankqr_abr_" + id;
+    static String telegramDraftUrl(String id) {
+        if (id == null || !ID.matcher(id).matches()) throw new IllegalArgumentException("Invalid BD identifier");
+        String qr = "https://qr.nspk.ru/" + id;
+        try {
+            return "https://t.me/PolarWallet_bot?text=" + URLEncoder.encode(qr, "UTF-8");
+        } catch (UnsupportedEncodingException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 
     static String sharedIdentifier(String text) {

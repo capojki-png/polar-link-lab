@@ -32,13 +32,13 @@ public final class ChromeConfirmActivity extends Activity {
         label(root, "Chrome открыл BD-ссылку", 24, Color.WHITE);
         label(root, "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.", 17, Color.LTGRAY);
         label(root, "BD-код: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
-        label(root, "Любой сайт мог перенаправить браузер на этот адрес. При открытии Android передаст BD-код выбранному обработчику ссылки t.me: Telegram или браузеру. Сверьте заказ, получателя и сумму перед оплатой.", 17, Color.LTGRAY);
+        label(root, "Любой сайт мог перенаправить браузер на этот адрес. При открытии t.me платёжный BD-код увидит Telegram или выбранный браузер. QR-ссылка появится как черновик: не меняйте её и нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно.", 17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText("Открыть ссылку POLAR");
+        open.setText("Открыть черновик в Telegram");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             if (!handoffStillAuthorized()) { finish(); return; }
-            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(id)));
+            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)));
             wallet.addCategory(Intent.CATEGORY_BROWSABLE);
             try { startActivity(wallet); }
             catch (ActivityNotFoundException | SecurityException ignored) {

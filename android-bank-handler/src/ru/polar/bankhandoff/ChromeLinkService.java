@@ -80,7 +80,7 @@ public final class ChromeLinkService extends AccessibilityService {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(confirm); } catch (RuntimeException ignored) { clear(); }
             } else if (action == ChromeVersionPolicy.Action.AUTO) {
-                Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.polarUrl(current.id)));
+                Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(current.id)));
                 wallet.addCategory(Intent.CATEGORY_BROWSABLE);
                 wallet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(wallet); } catch (RuntimeException ignored) { clear(); }

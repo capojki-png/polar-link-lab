@@ -21,7 +21,7 @@
             </intent-filter>
         </activity>
         <activity android:name="ru.polar.bankhandoff.ShareActivity" android:exported="true"
-            android:label="Открыть в POLAR" android:noHistory="true" android:excludeFromRecents="true"
+            android:label="Подготовить QR для POLAR" android:noHistory="true" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
