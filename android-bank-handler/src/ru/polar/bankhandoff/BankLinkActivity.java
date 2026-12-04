@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.verify.domain.DomainVerificationManager;
 import android.content.pm.verify.domain.DomainVerificationUserState;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -25,8 +24,7 @@ public final class BankLinkActivity extends Activity {
             finish();
             return;
         }
-        launch(new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)))
-                .addCategory(Intent.CATEGORY_BROWSABLE));
+        launch(Handoff.intent(this, id));
         finish();
     }
 

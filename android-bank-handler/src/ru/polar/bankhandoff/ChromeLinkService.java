@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -80,10 +79,9 @@ public final class ChromeLinkService extends AccessibilityService {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(confirm); } catch (RuntimeException ignored) { clear(); }
             } else if (action == ChromeVersionPolicy.Action.AUTO) {
-                Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(current.id)));
-                wallet.addCategory(Intent.CATEGORY_BROWSABLE);
-                wallet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try { startActivity(wallet); } catch (RuntimeException ignored) { clear(); }
+                Intent handoff = Handoff.intent(this, current.id);
+                handoff.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(handoff); } catch (RuntimeException ignored) { clear(); }
             }
         };
         handler.postDelayed(pendingTargetCheck, 750);

@@ -6,7 +6,6 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
@@ -17,30 +16,32 @@ import android.widget.Toast;
 
 /** An explicit user gesture is required when the Chrome build has not been verified. */
 public final class ChromeConfirmActivity extends Activity {
-    static final String EXTRA_ID = "ru.polar.bankhandoff.chrome.BD_ID";
+    static final String EXTRA_ID = "ru.polar.bankhandoff.chrome.ID";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         String rawId = getIntent().getStringExtra(EXTRA_ID);
         String id = BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + rawId);
         if (id == null || !id.equals(rawId)) { finish(); return; }
+        boolean bd = BankUrl.route(id) == BankUrl.Route.TELEGRAM_QR_DRAFT;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         setContentView(root);
-        label(root, "Chrome открыл BD-ссылку", 24, Color.WHITE);
+        label(root, "Chrome открыл ссылку АБ Россия", 24, Color.WHITE);
         label(root, "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.", 17, Color.LTGRAY);
-        label(root, "BD-код: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
-        label(root, "Любой сайт мог перенаправить браузер на этот адрес. При открытии t.me платёжный BD-код увидит Telegram или выбранный браузер. QR-ссылка появится как черновик: не меняйте её и нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно.", 17, Color.LTGRAY);
+        label(root, "ID: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
+        label(root, bd
+                ? "Любой сайт мог перенаправить браузер на этот адрес. При открытии t.me платёжный BD-код увидит Telegram или выбранный браузер. QR-ссылка появится как черновик: не меняйте её и нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно."
+                : "Любой сайт мог перенаправить браузер на этот адрес. ID не является BD QR-кодом: откроется только локальный просмотр. Ссылка НСПК и платёж не создаются.",
+                17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText("Открыть черновик в Telegram");
+        open.setText(bd ? "Открыть черновик в Telegram" : "Просмотреть ID");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             if (!handoffStillAuthorized()) { finish(); return; }
-            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)));
-            wallet.addCategory(Intent.CATEGORY_BROWSABLE);
-            try { startActivity(wallet); }
+            try { startActivity(Handoff.intent(this, id)); }
             catch (ActivityNotFoundException | SecurityException ignored) {
                 Toast.makeText(this, "Приложение для открытия ссылки не найдено", Toast.LENGTH_LONG).show();
             }

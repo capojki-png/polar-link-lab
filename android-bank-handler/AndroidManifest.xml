@@ -17,11 +17,11 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="abrdirect.ru"
-                    android:pathAdvancedPattern="/c2b/qr/BD[A-Z0-9]{30}"/>
+                    android:pathAdvancedPattern="/c2b/qr/[A-Z0-9]{32}"/>
             </intent-filter>
         </activity>
         <activity android:name="ru.polar.bankhandoff.ShareActivity" android:exported="true"
-            android:label="Подготовить QR для POLAR" android:noHistory="true" android:excludeFromRecents="true"
+            android:label="Просмотр ссылки в POLAR" android:noHistory="true" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Material.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
@@ -31,6 +31,8 @@
         </activity>
         <activity android:name="ru.polar.bankhandoff.ChromeConfirmActivity" android:exported="false"
             android:noHistory="true" android:excludeFromRecents="true"/>
+        <activity android:name="ru.polar.bankhandoff.ReviewActivity" android:exported="false"
+            android:excludeFromRecents="true"/>
         <service android:name="ru.polar.bankhandoff.ChromeLinkService" android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:label="@string/chrome_service_label" android:description="@string/chrome_service_description">

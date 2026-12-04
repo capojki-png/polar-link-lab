@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /** Chrome omits https:// in its unfocused URL bar; require its secure-connection indicator too. */
 final class ChromeUrl {
     private static final Pattern EXACT = Pattern.compile(
-            "^(?:https://)?abrdirect\\.ru/c2b/qr/(BD[A-Z0-9]{30})$");
+            "^(?:https://)?abrdirect\\.ru/c2b/qr/([A-Z0-9]{32})$");
 
     private ChromeUrl() {}
 

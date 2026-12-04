@@ -3,7 +3,6 @@ package ru.polar.bankhandoff;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.ViewGroup;
@@ -24,7 +23,7 @@ public final class ShareActivity extends Activity {
         CharSequence shared = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT);
         String id = BankUrl.sharedIdentifier(shared == null ? null : shared.toString());
         if (id == null) {
-            Toast.makeText(this, "Нужна полная ссылка АБ Россия с BD-кодом", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Нужна полная ссылка АБ Россия с 32-символьным ID", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -33,18 +32,20 @@ public final class ShareActivity extends Activity {
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         setContentView(root);
-        label(root, "Открыть черновик в Telegram", 24, Color.WHITE);
+        boolean bd = BankUrl.route(id) == BankUrl.Route.TELEGRAM_QR_DRAFT;
+        label(root, bd ? "Открыть черновик в Telegram" : "Просмотреть ID в POLAR", 24, Color.WHITE);
         label(root, "Код АБ Россия: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 18, Color.LTGRAY);
-        label(root, "Telegram получит платёжный BD-код. Не меняйте QR-ссылку; нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно.", 17, Color.LTGRAY);
+        label(root, bd
+                ? "Telegram получит платёжный BD-код. Не меняйте QR-ссылку; нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно."
+                : "Этот ID не является BD QR-кодом. Откроется только локальный просмотр; ссылка НСПК и платёж не создаются.",
+                17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText("Открыть черновик");
+        open.setText(bd ? "Открыть черновик" : "Просмотреть ID");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
-            Intent wallet = new Intent(Intent.ACTION_VIEW, Uri.parse(BankUrl.telegramDraftUrl(id)));
-            wallet.addCategory(Intent.CATEGORY_BROWSABLE);
-            try { startActivity(wallet); }
+            try { startActivity(Handoff.intent(this, id)); }
             catch (ActivityNotFoundException | SecurityException ignored) {
-                Toast.makeText(this, "Приложение для открытия Telegram-ссылки не найдено", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_LONG).show();
             }
             finish();
         });
