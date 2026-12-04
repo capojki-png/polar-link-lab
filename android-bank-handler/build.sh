@@ -49,8 +49,8 @@ if [[ "$1" == --unsigned-test ]]; then
     link_args+=(--rename-manifest-package ru.polar.bankhandoff.accessibilitytest
         --custom-package ru.polar.bankhandoff)
 fi
-link_args+=(--min-sdk-version 31 --target-sdk-version 34 --version-code 15
-    --version-name 1.0.0-rc10 -o "$staging/package.apk" "$staging/resources.zip")
+link_args+=(--min-sdk-version 31 --target-sdk-version 34 --version-code 16
+    --version-name 1.0.0-rc11 -o "$staging/package.apk" "$staging/resources.zip")
 "$build_tools/aapt2" link "${link_args[@]}"
 
 "$javac" -encoding UTF-8 --release 8 -classpath "$platform" -d "$staging/classes" \

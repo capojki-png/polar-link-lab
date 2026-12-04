@@ -38,10 +38,7 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
         label(root, "POLAR Link", 26, Color.WHITE);
         label(root, "Тестовый просмотр ссылки АБ Россия", 19, Color.rgb(255, 195, 86));
-        label(root, "Приложение распознаёт точный адрес abrdirect.ru/c2b/qr/ и 32-символьный ID из заглавных букв и цифр. BD открывает черновик QR-ссылки для @PolarWallet_bot; любой другой ID открывается только на локальном экране просмотра без оплаты. Включите обработку ссылок abrdirect.ru в Android 12+. VPN и сертификат не нужны.", 17, Color.LTGRAY);
-        label(root, "Для BD платёжный код увидят Telegram и выбранный обработчик t.me. Сообщение не отправляется автоматически: нажмите «Отправить» сами. Не меняйте подготовленную QR-ссылку; если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно. Для других ID ссылка НСПК не создаётся. Реальная оплата через эту сборку не проверена.", 15, Color.LTGRAY);
-        label(root, "Если сайт сам перенаправил вас в Chrome и открылся банк, выберите «Поделиться» → «Просмотр ссылки в POLAR», затем подтвердите открытие. Приложение принимает только полную ссылку АБ Россия.", 15, Color.LTGRAY);
-        label(root, "Распознавание ссылок в Chrome — отдельная опция. Android выдаёт службе широкое разрешение на просмотр экрана устройства. Служба читает строку адреса Chrome, признак инкогнито и индикатор защищённого соединения. События других приложений используются только для очистки временного состояния; их содержимое не читается. Любой сайт может перенаправить Chrome на точный адрес https://abrdirect.ru/c2b/qr/<ID>. На проверенной сборке Chrome 124.0.6367.219 соответствующий экран откроется автоматически; для BD отправка сообщения остаётся вашим действием. На других версиях при доступных элементах Chrome сначала появится отдельное подтверждение, иначе используйте «Поделиться». Если Chrome изменил признак инкогнито, возможна приватная вкладка — вы решаете, передавать ли ID дальше. Другие адреса временно сравниваются в памяти, но не сохраняются в хранилище и не отправляются.", 15, Color.LTGRAY);
+        label(root, "Если адрес уже открыт в Chrome или вы ввели его в адресную строку: меню ⋮ → Поделиться → Просмотр ссылки в POLAR → Просмотреть ID. Ввод адреса в Chrome сам по себе не открывает приложение.", 17, Color.WHITE);
         autoStatus = new TextView(this);
         autoStatus.setTextColor(Color.WHITE);
         autoStatus.setTextSize(15);
@@ -55,6 +52,15 @@ public final class MainActivity extends Activity {
         linkStatus.setTextSize(15);
         root.addView(linkStatus);
         refreshStatus();
+        button(root, "Включить или отключить переход", () -> {
+            Intent settings = new Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                    Uri.parse("package:" + getPackageName()));
+            try { startActivity(settings); }
+            catch (ActivityNotFoundException | SecurityException ignored) {
+                Toast.makeText(this, "Откройте настройки приложения → Открывать по умолчанию", Toast.LENGTH_LONG).show();
+            }
+        });
+        label(root, "Автоматическое распознавание перехода со страницы Chrome — отдельная опция. Для него нужны оба разрешения: кнопка ниже и служба Android. Служба получает широкий доступ к экрану: читает адрес, признак инкогнито и индикатор защищённого соединения Chrome. События других приложений использует для очистки состояния без чтения их содержимого. Ввод URL в адресную строку не считается переходом со страницы.", 15, Color.LTGRAY);
         button(root, "Разрешить распознавание в Chrome", () -> {
             getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE).edit()
                     .putBoolean(ChromeLinkService.ENABLED, true).apply();
@@ -66,16 +72,11 @@ public final class MainActivity extends Activity {
                     .putBoolean(ChromeLinkService.ENABLED, false).apply();
             refreshStatus();
         });
+        label(root, "Приложение принимает только https://abrdirect.ru/c2b/qr/<ID> с 32 заглавными латинскими буквами или цифрами. BD открывает черновик QR-ссылки для @PolarWallet_bot; любой другой ID открывает локальный просмотр без оплаты. VPN и сертификат не нужны.", 15, Color.LTGRAY);
+        label(root, "Для BD платёжный код увидят Telegram и выбранный обработчик t.me. Сообщение не отправляется автоматически: нажмите «Отправить» сами. Не меняйте подготовленную QR-ссылку; если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно. Для других ID ссылка НСПК не создаётся. Реальная оплата через эту сборку не проверена.", 15, Color.LTGRAY);
+        label(root, "Автоматическое распознавание проверено для перехода со стабильной исходной страницы в Chrome 124.0.6367.219. На других версиях при доступных элементах Chrome сначала появится подтверждение; иначе используйте «Поделиться». Любой сайт может перенаправить Chrome на точный адрес с ID. При возможной приватной вкладке вы решаете, передавать ли ID дальше. Другие адреса временно сравниваются в памяти, но не сохраняются и не отправляются.", 15, Color.LTGRAY);
         label(root, "Для полного выключения: выключите распознавание кнопкой выше, откройте настройки службы Android и отзовите доступ «POLAR Link · Chrome», затем в настройках ссылок выключите «Открывать поддерживаемые ссылки» для abrdirect.ru. Это два независимых способа перехода.", 15, Color.LTGRAY);
         button(root, "Настройки службы Android", this::openAccessibilitySettings);
-        button(root, "Включить или отключить переход", () -> {
-            Intent settings = new Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                    Uri.parse("package:" + getPackageName()));
-            try { startActivity(settings); }
-            catch (ActivityNotFoundException | SecurityException ignored) {
-                Toast.makeText(this, "Откройте настройки приложения → Открывать по умолчанию", Toast.LENGTH_LONG).show();
-            }
-        });
     }
 
     @Override protected void onResume() {
