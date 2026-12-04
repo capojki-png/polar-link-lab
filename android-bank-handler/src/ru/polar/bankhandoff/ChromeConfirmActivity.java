@@ -14,9 +14,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** An explicit user gesture is required when the Chrome build has not been verified. */
+/** An explicit user gesture is required for manual review and unverified Chrome builds. */
 public final class ChromeConfirmActivity extends Activity {
     static final String EXTRA_ID = "ru.polar.bankhandoff.chrome.ID";
+    static final String EXTRA_MANUAL_AD = "ru.polar.bankhandoff.chrome.MANUAL_AD";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -24,15 +25,23 @@ public final class ChromeConfirmActivity extends Activity {
         String id = BankUrl.identifier("https://abrdirect.ru/c2b/qr/" + rawId);
         if (id == null || !id.equals(rawId)) { finish(); return; }
         boolean bd = BankUrl.route(id) == BankUrl.Route.TELEGRAM_QR_DRAFT;
+        boolean manualAd = getIntent().getBooleanExtra(EXTRA_MANUAL_AD, false);
+        if (manualAd && bd) { finish(); return; }
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
         setContentView(root);
-        label(root, "Chrome открыл ссылку АБ Россия", 24, Color.WHITE);
-        label(root, "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.", 17, Color.LTGRAY);
+        label(root, manualAd ? "Вы ввели ссылку АБ Россия в Chrome"
+                : "Chrome открыл ссылку АБ Россия", 24, Color.WHITE);
+        label(root, manualAd
+                ? "POLAR увидел точный адрес с ID, отличным от BD, в строке Chrome. Переход не произойдёт без вашего подтверждения. Если это приватная вкладка, вернитесь в Chrome."
+                : "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.",
+                17, Color.LTGRAY);
         label(root, "ID: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
-        label(root, bd
+        label(root, manualAd
+                ? "Откроется только локальный просмотр ID. Получатель и сумма не проверены; ссылка НСПК и платёж не создаются."
+                : bd
                 ? "Любой сайт мог перенаправить браузер на этот адрес. При открытии t.me платёжный BD-код увидит Telegram или выбранный браузер. QR-ссылка появится как черновик: не меняйте её и нажмите «Отправить» сами. Если бот предложит оплату, сравните получателя и сумму с заказом и подтвердите платёж отдельно."
                 : "Любой сайт мог перенаправить браузер на этот адрес. ID не является BD QR-кодом: откроется только локальный просмотр. Ссылка НСПК и платёж не создаются.",
                 17, Color.LTGRAY);

@@ -38,7 +38,7 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
         label(root, "POLAR Link", 26, Color.WHITE);
         label(root, "Тестовый просмотр ссылки АБ Россия", 19, Color.rgb(255, 195, 86));
-        label(root, "Если адрес уже открыт в Chrome или вы ввели его в адресную строку: меню ⋮ → Поделиться → Просмотр ссылки в POLAR → Просмотреть ID. Ввод адреса в Chrome сам по себе не открывает приложение.", 17, Color.WHITE);
+        label(root, "Если адрес уже открыт в Chrome: меню ⋮ → Поделиться → Просмотр ссылки в POLAR → Просмотреть ID. При включённом распознавании ручной ввод точного адреса с не-BD ID, например AD, покажет подтверждение локального просмотра.", 17, Color.WHITE);
         autoStatus = new TextView(this);
         autoStatus.setTextColor(Color.WHITE);
         autoStatus.setTextSize(15);
@@ -60,7 +60,7 @@ public final class MainActivity extends Activity {
                 Toast.makeText(this, "Откройте настройки приложения → Открывать по умолчанию", Toast.LENGTH_LONG).show();
             }
         });
-        label(root, "Автоматическое распознавание перехода со страницы Chrome — отдельная опция. Для него нужны оба разрешения: кнопка ниже и служба Android. Служба получает широкий доступ к экрану: читает адрес, признак инкогнито и индикатор защищённого соединения Chrome. События других приложений использует для очистки состояния без чтения их содержимого. Ввод URL в адресную строку не считается переходом со страницы.", 15, Color.LTGRAY);
+        label(root, "Распознавание Chrome — отдельная опция. Для него нужны оба разрешения: кнопка ниже и служба Android. Служба получает широкий доступ к экрану: читает адрес, признак инкогнито и индикатор защищённого соединения Chrome. События других приложений использует для очистки состояния без чтения их содержимого. Ручной ввод не-BD ID требует отдельного подтверждения и открывает только локальный просмотр.", 15, Color.LTGRAY);
         button(root, "Разрешить распознавание в Chrome", () -> {
             getSharedPreferences(ChromeLinkService.PREFERENCES, MODE_PRIVATE).edit()
                     .putBoolean(ChromeLinkService.ENABLED, true).apply();
