@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,7 +30,11 @@ public final class ChromeConfirmActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(28, 40, 28, 28);
         root.setBackgroundColor(Color.rgb(10, 20, 36));
-        setContentView(root);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(root, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        setContentView(scroll);
         label(root, manualEntry ? "Вы ввели ссылку АБ Россия в Chrome"
                 : "Chrome открыл ссылку АБ Россия", 24, Color.WHITE);
         label(root, manualEntry
@@ -37,14 +42,15 @@ public final class ChromeConfirmActivity extends Activity {
                 : "Эта версия Chrome не проверена для автоперехода. Приложение не может надёжно исключить приватную вкладку; ссылка останется в Chrome, пока вы не подтвердите переход.",
                 17, Color.LTGRAY);
         label(root, "ID: " + id.substring(0, 6) + "…" + id.substring(id.length() - 4), 17, Color.LTGRAY);
-        label(root, "Любой сайт мог перенаправить браузер на этот адрес. Telegram или выбранный браузер получит ID для @PolarWallet_bot. Получатель и сумма не проверены; открытие бота не создаёт платёж. Перед оплатой сверьте реквизиты с заказом.",
+        label(root, "Возможная ссылка для отправки: " + BankUrl.candidateQrUrl(id), 17, Color.WHITE);
+        label(root, "Любой сайт мог перенаправить браузер на этот адрес. Ссылка НСПК из ID — неподтверждённый кандидат, а не проверенный платёж вашего заказа. Выберите Telegram → @PolarWallet_bot, проверьте текст и нажмите «Отправить» сами. Затем сравните получателя, сумму и заказ в POLAR.",
                 17, Color.LTGRAY);
         Button open = new Button(this);
-        open.setText("Открыть Telegram");
+        open.setText("Выбрать чат и отправить самому");
         open.setAllCaps(false);
         open.setOnClickListener(clicked -> {
             if (!handoffStillAuthorized()) { finish(); return; }
-            try { startActivity(Handoff.intent(this, id)); }
+            try { startActivity(Handoff.shareIntent(id)); }
             catch (ActivityNotFoundException | SecurityException ignored) {
                 Toast.makeText(this, "Приложение для открытия ссылки не найдено", Toast.LENGTH_LONG).show();
             }

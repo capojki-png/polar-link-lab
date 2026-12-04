@@ -2,7 +2,7 @@
 
 Open-source link handoff experiments. This repository contains a [user-selected Android link handler for ABR Direct](android-bank-handler/README.md), the earlier [Android lab setup app](android/README.md), a [Mac proxy with an iPhone certificate profile generator](proxy/README.md), and [Safari extension source](safari/README.md) for an earlier narrow BystroBank handoff experiment.
 
-The original lab proxy recognizes only `.test` domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. A separate [local bank proxy probe](proxy/BANK-HANDOFF.md) tests the earlier BystroBank path. The Android RC13 recognizes exact `abrdirect.ru/c2b/qr/<ID32>` links for every uppercase alphanumeric ID and opens `t.me/PolarWallet_bot?start=sbp_<ID>`. The compatible POLAR bot route on `main` is read-only and has not been deployed; opening Telegram does not establish a payment. The Safari extension source is not packaged or installed here.
+The original lab proxy recognizes only `.test` domains, compares a synthetic QR identifier with a local test order, and opens an inert preview marked **ТЕСТ · СПИСАНИЯ НЕТ**. A separate [local bank proxy probe](proxy/BANK-HANDOFF.md) tests the earlier BystroBank path. The Android RC14 recognizes exact `abrdirect.ru/c2b/qr/<ID32>` links for every uppercase alphanumeric ID, warns that `qr.nspk.ru/<ID>` is an unverified candidate, and opens Android's Share screen only after a user tap. The user must choose Telegram and the POLAR bot, then send manually. This does not establish a payment. The Safari extension source is not packaged or installed here.
 
 ## What to try
 

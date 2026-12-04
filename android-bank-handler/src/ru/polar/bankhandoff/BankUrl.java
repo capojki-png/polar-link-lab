@@ -28,9 +28,10 @@ final class BankUrl {
         }
     }
 
-    static String telegramStartUrl(String id) {
+    static String candidateQrUrl(String id) {
         if (id == null || !ID.matcher(id).matches()) throw new IllegalArgumentException("Invalid ABR identifier");
-        return "https://t.me/PolarWallet_bot?start=sbp_" + id;
+        // A matching wrapper ID alone does not establish a registered QR or its order.
+        return "https://qr.nspk.ru/" + id;
     }
 
     static String sharedIdentifier(String text) {

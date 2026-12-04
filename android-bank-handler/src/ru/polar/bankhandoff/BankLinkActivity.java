@@ -24,7 +24,7 @@ public final class BankLinkActivity extends Activity {
             finish();
             return;
         }
-        launch(Handoff.intent(this, id));
+        launch(Handoff.consentIntent(this, id));
         finish();
     }
 
