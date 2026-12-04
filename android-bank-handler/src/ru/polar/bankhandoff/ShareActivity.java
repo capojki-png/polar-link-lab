@@ -1,11 +1,12 @@
 package ru.polar.bankhandoff;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
 
-/** Validate Chrome's shared bank URL before opening the same consent as App Links. */
+/** Validate an explicitly shared bank URL before opening Telegram's chat selector. */
 public final class ShareActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -21,7 +22,10 @@ public final class ShareActivity extends Activity {
             finish();
             return;
         }
-        startActivity(Handoff.consentIntent(this, id));
+        try { startActivity(Handoff.intent(id)); }
+        catch (ActivityNotFoundException | SecurityException ignored) {
+            Toast.makeText(this, "Приложение для открытия Telegram не найдено", Toast.LENGTH_LONG).show();
+        }
         finish();
     }
 }
